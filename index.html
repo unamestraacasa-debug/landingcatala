@@ -567,7 +567,8 @@ footer a.ig:hover{color:var(--navy-2)}
   let lang = "es";
   const euro = n => new Intl.NumberFormat(lang, {style: "currency", currency: "EUR"}).format(n);
   const levels = (t, n) => n === 4 ? t.lall : n === 1 ? t.l1 : fill(t.ln, {n});
-  function signupUrl(plan) { const u = new URL("https://app.aprencat.com/"); u.searchParams.set("trial", "1"); u.searchParams.set("lang", lang); u.searchParams.set("plan", plan); return u.href; }
+  // «Vull aquest curs»: crea el compte (o entra) i va directe al pagament del pla triat.
+  function signupUrl(plan) { const u = new URL("https://app.aprencat.com/"); u.searchParams.set("checkout", "1"); u.searchParams.set("trial", "1"); u.searchParams.set("lang", lang); u.searchParams.set("plan", plan); return u.href; }
   function render() {
     lang = Object.hasOwn(T, document.documentElement.lang) ? document.documentElement.lang : "es";
     const t = T[lang];
