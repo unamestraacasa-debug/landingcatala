@@ -15,7 +15,7 @@ const CTA = {
   app: 'https://aprencat.com/app/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027'
 };
 // Els set cels de les parròquies (fotografies originals; crèdits a credits.html)
-const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', 'andorra-la-vella': 'Andorra la Vella', 'sant-julia': 'Sant Julià de Lòria' };
+const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', ordino: 'Ordino', 'la-massana': 'La Massana', 'andorra-la-vella': 'Andorra la Vella', 'sant-julia': 'Sant Julià de Lòria', 'escaldes-engordany': 'Escaldes-Engordany' };
 const photoUrl = k => (window.WISH_PHOTOS || {})[k] || `backgrounds/${k}/cel.webp`;
 const COLORS = ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4', '#F7A8D8'];
 // Les formes de les estrelles són a formes.js; aquí es dibuixen plegades, com d'origami.
@@ -46,8 +46,6 @@ const T = window.WISH_I18N;
 const params = new URLSearchParams(location.search);
 let lang = params.get('lang') || store.get('w27lang', 'ca');
 if (!T[lang]) lang = 'ca';
-const browserLang = (navigator.language || 'ca').slice(0, 2).toLowerCase();
-const aiLang = lang !== 'ca' ? lang : (T[browserLang] ? browserLang : 'es');
 const client = store.get('w27c', null) || (() => {
   const id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9-]/g, '');
   store.set('w27c', id); return id;
@@ -142,7 +140,7 @@ const flatSky = cv => {
   }
   addEventListener('resize', draw); cv.classList.add('on');
   return {
-    look(c, m) { tint = c; main = m; draw(); }, view(v) { area = B[v] || B.base; draw(); },
+    look(c, m) { tint = c; main = m; draw(); }, view(v, own) { area = own ? [own.y0, own.y1] : B[v] || B.base; draw(); },
     setWishes(l) { list = l.map((s, i) => ({ ...s, src: s, shape: s.shape || SPARKLE_LIST[i % SPARKLE_LIST.length] })); draw(); }, addWish(s) { list.push({ ...s, src: s }); draw(); },
     setMarker(m) { mark = m; draw(); }, sparkle() {}, fireworks() {}, dim() {}, full() {}, reveal(f) { f && f(); },
     snapshot(w, h, v, { stars = true } = {}) { // mateix dibuix, a la mida de la imatge
@@ -181,14 +179,22 @@ function applyTexts() {
   renderChoices(); drawArticles();
   if (state.sky) renderSkyTexts();
 }
+// Escriure el desig cap en una pantalla: el cel ocupa el que deixa lliure el full
+function fitWrite() {
+  if ($('#v-write').hidden) return;
+  const H = $('#sky').clientHeight, free = ($('#wish-form').getBoundingClientRect().top + scrollY) / H, y0 = Math.min(.12, 78 / H);
+  $('#bg').style.setProperty('--b', (free + .13) * 100);
+  sky.view('write', { b: free + .13, y0, main: y0 + .035, y1: Math.max(y0 + .06, free - .05) });
+}
+addEventListener('resize', fitWrite);
 let tour = 0; // a la portada, els set cels van passant
 function show(view) {
   $$('.view').forEach(v => { v.hidden = v.id !== `v-${view}`; });
   [...document.body.classList].forEach(c => { if (c.startsWith('v-')) document.body.classList.remove(c); });
   document.body.classList.add(`v-${view}`);
   clearInterval(tour);
-  document.body.classList.toggle('compact', view === 'create' || view === 'write');
-  sky.view(view === 'create' || view === 'write' ? 'sheet' : 'base');
+  document.body.classList.toggle('compact', view === 'create');
+  if (view === 'write') fitWrite(); else { $('#bg').style.removeProperty('--b'); sky.view(view === 'create' ? 'sheet' : 'base'); }
   scrollTo({ top: 0 });
 }
 function toast(msg) {
@@ -299,6 +305,7 @@ function renderSkyTexts() {
   const s = state.sky;
   $('#owner-title').textContent = t('skyOf', { name: s.name, art: s.article });
   $('#owner-count').textContent = countText(s.count);
+  renderSent();
   $('#visitor-title').textContent = t('skyOf', { name: s.name, art: s.article }); $('#pick-title').textContent = t('pickTitle', { name: s.name, art: s.article });
   $('#visitor-count').textContent = countText(s.count);
 }
@@ -381,17 +388,24 @@ $('#sh-qr').addEventListener('click', () => {
   drawQr($('#qr-canvas'), skyUrl(), 300); $('#qr-url').textContent = skyUrl().replace(/^https?:\/\//, '');
   openModal('#m-qr'); track('qr');
 });
-$('#sh-story').addEventListener('click', async () => {
+// friend: la imatge la publica qui ha deixat l'estrella
+async function openStory(friend) {
   copy(skyUrl()); // així només cal enganxar-lo a l'adhesiu d'enllaç d'Instagram
-  const blob = await storyImage();
-  const url = URL.createObjectURL(blob);
+  const blob = await storyImage(friend), url = URL.createObjectURL(blob);
   $('#story-img').src = url; $('#story-dl').href = url;
   const file = new File([blob], 'el-meu-2027.png', { type: 'image/png' });
-  const canFiles = navigator.canShare && navigator.canShare({ files: [file] });
-  $('#story-share').hidden = !canFiles;
-  $('#story-share').onclick = () => navigator.share({ files: [file], text: `${t('shareText')} ${skyUrl()}` }).catch(() => {});
+  $('#story-share').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+  $('#story-share').onclick = () => navigator.share({ files: [file] }).catch(() => {});
   openModal('#m-story'); track('share_image');
-});
+}
+$('#sh-story').addEventListener('click', () => openStory(false));
+$('#sent-ig').addEventListener('click', () => openStory(true));
+$('#sent-wa').addEventListener('click', () => track('share', { channel: 'whatsapp' }));
+function renderSent() {
+  const who = { name: state.sky.name, art: state.sky.article };
+  $('#sent-lead').textContent = t('sentShare', who);
+  $('#sent-wa').href = `https://wa.me/?text=${encodeURIComponent(`${t('friendText', who)} ${skyUrl()}`)}`;
+}
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); }
   catch { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
@@ -423,18 +437,18 @@ function drawLogo(ctx, x, y, h) { // el logotip és blau: el pintem de blanc
   const g = c.getContext('2d'); g.drawImage(logo, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); ctx.drawImage(c, x, y);
 }
 // Imatge per a stories: deixa un espai buit perquè hi vagi l'adhesiu d'enllaç d'Instagram.
-async function storyImage() {
+async function storyImage(friend = false) {
   await loadFonts();
   const W = 1080, H = 1920, X = 96, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), s = state.sky, B = .7;
   await drawPhoto(ctx, W, H, s.design, B); ctx.drawImage(sky.snapshot(W, H, 'story'), 0, 0);
-  drawLogo(ctx, X, 226, 44);
+  drawLogo(ctx, X, 214, 44); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = `600 26px ${SANS}`; ctx.fillText('AprènCat', X, 296);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 32px ${SANS}`;
-  ctx.fillText(s.unlocked ? t('opened') : t('leftShort', { t: leftWords() }), W - X, 260);
-  ctx.textAlign = 'left'; ctx.fillStyle = '#FFF3D0'; fitText(ctx, t('skyOf', { name: s.name, art: s.article }), X - 4, 420, W - X * 2, 168, 'italic 400');
-  ctx.fillStyle = '#fff'; fitText(ctx, s.count === 0 ? t('storyZero') : s.count === 1 ? t('storyOne') : t('storyMany', { n: s.count }), X, 1462, W - X * 2, 92, '400');
-  ctx.fillStyle = '#F6C86B'; fitText(ctx, s.unlocked ? t('lateLeave') : t('storyOpen'), X, 1556, W - X * 2, 92, 'italic 400');
-  ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 34px ${SANS}`; ctx.fillText(t('storyHere'), X, 1640);
+  ctx.fillText(s.unlocked ? t('opened') : t('leftShort', { t: leftWords() }), W - X, 248);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#FFF3D0'; fitText(ctx, t('skyOf', { name: s.name, art: s.article }), X - 4, 450, W - X * 2, 168, 'italic 400');
+  ctx.fillStyle = '#fff'; fitText(ctx, friend ? t('storyLeft') : s.count === 0 ? t('storyZero') : s.count === 1 ? t('storyOne') : t('storyMany', { n: s.count }), X, 1462, W - X * 2, 92, '400');
+  ctx.fillStyle = '#F6C86B'; fitText(ctx, friend ? t('storyYou') : s.unlocked ? t('lateLeave') : t('storyOpen'), X, 1556, W - X * 2, 92, 'italic 400');
+  ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 34px ${SANS}`; ctx.fillText(t(friend ? 'storyHereFriend' : 'storyHere'), X, 1640);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 async function wishImage(w) {
@@ -462,14 +476,11 @@ async function visitor() {
 }
 $('#leave-star').addEventListener('click', writeView);
 const mark = () => sky.setMarker({ ...state.spot, shape: state.wishShape, color: state.wishColor });
-function writeStep(n) { $('#step-1').hidden = n !== 1; $('#step-2').hidden = n !== 2; scrollTo({ top: 0 }); }
 function writeView() {
-  show('write'); writeStep(1); state.openedAt = Date.now(); state.usedAi = false;
+  show('write'); state.openedAt = Date.now(); state.usedAi = false;
   state.spot = { x: .2 + Math.random() * .6, y: .7 + Math.random() * .25 }; mark();
   sky.onTap((x, y) => { const p = sky.place(x, y); if (p) { state.spot = p; mark(); sky.sparkle(); } });
 }
-$('#to-step-2').addEventListener('click', () => { writeStep(2); sky.sparkle(); $('#wish-form [name=message]').focus({ preventScroll: true }); });
-$('#to-step-1').addEventListener('click', () => writeStep(1));
 $('#write-close').addEventListener('click', () => { sky.setMarker(null); show('visitor'); sky.onStar(() => toast(t('secretStar'))); });
 $('#wish-form').addEventListener('change', e => {
   if (e.target.name === 'wcolor') { state.wishColor = e.target.value; starIcons('#shape-choices', state.wishColor); mark(); }
@@ -495,7 +506,7 @@ $('#wish-form').addEventListener('submit', async e => {
     const mine = { x: spot.x, y: spot.y, color: state.wishColor, shape: state.wishShape };
     state.sky.stars.push(mine); state.sky.count = r.count;
     f.reset(); $('#msg-count').textContent = '0/500'; $('#ai-out').innerHTML = '';
-    show('sent'); sky.addWish(mine); setTimeout(() => sky.fireworks(5), 1500);
+    renderSent(); show('sent'); sky.addWish(mine); setTimeout(() => sky.fireworks(5), 1500);
   } catch (ex) { err.textContent = errText(ex); err.hidden = false; }
   btn.disabled = false; btn.textContent = t('send');
 });
@@ -504,11 +515,11 @@ $('#wish-form').addEventListener('submit', async e => {
 $$('[data-ai]').forEach(b => b.addEventListener('click', async () => {
   const action = b.dataset.ai, box = $('#ai-out'), ta = $('#wish-form [name=message]');
   const text = action === 'inspire' ? '' : ta.value.trim();
-  if (action !== 'inspire' && text.length < 2) { box.innerHTML = `<p class="error">${t('errors.missatge_buit')}</p>`; return; }
-  box.innerHTML = `<p class="small">${t('aiWorking')}</p>`;
+  if (action !== 'inspire' && text.length < 2) { toast(t('aiFirst')); ta.focus(); return; }
+  openModal('#m-ai'); box.innerHTML = `<p class="small">${t('aiWorking')}</p>`;
   track('ai', { channel: action });
   try {
-    const r = await fetch(`${API}/functions/v1/wish-ai`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON }, body: JSON.stringify({ action, text, language: aiLang, client }) });
+    const r = await fetch(`${API}/functions/v1/wish-ai`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON }, body: JSON.stringify({ action, text, language: lang, client }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error && T.ca.errors[data.error] ? data.error : 'no_permes');
     const opts = data.options || [{ text: data.text, translation: data.translation || data.note || '' }];
@@ -516,8 +527,8 @@ $$('[data-ai]').forEach(b => b.addEventListener('click', async () => {
     for (const o of opts) {
       const el = document.createElement('div'); el.className = 'ai__opt';
       el.innerHTML = '<p lang="ca"></p><p class="tr"></p><button type="button" class="chip"></button>';
-      el.children[0].textContent = o.text; el.children[1].textContent = o.translation || ''; el.children[2].textContent = t('aiUse');
-      el.children[2].addEventListener('click', () => { ta.value = o.text; ta.dispatchEvent(new Event('input')); state.usedAi = true; box.innerHTML = ''; ta.focus(); });
+      el.children[0].textContent = o.text; el.children[1].textContent = lang === 'ca' && action !== 'correct' ? '' : o.translation || ''; el.children[2].textContent = t('aiUse');
+      el.children[2].addEventListener('click', () => { ta.value = o.text; ta.dispatchEvent(new Event('input')); state.usedAi = true; box.innerHTML = ''; $('#m-ai').hidden = true; });
       box.appendChild(el);
     }
   } catch (ex) { box.innerHTML = `<p class="error">${errText(ex)}</p>`; }
