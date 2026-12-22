@@ -1,0 +1,2 @@
+Sora (Jonathan Barnbrook, Julián Moncada) i Instrument Serif (Instrument): SIL Open Font License 1.1.
+https://openfontlicense.org — fitxers obtinguts de @fontsource (npm).
