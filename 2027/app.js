@@ -12,7 +12,7 @@ const FALLBACK_UNLOCK = Date.parse('2026-12-31T23:00:00Z'); // 1/1/2027 00:00 a 
 const BASE = window.WISH_BASE || `${location.origin}/2027/`;
 const CTA = {
   test: 'https://aprencat.com/test-de-nivell/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027',
-  app: 'https://aprencat.com/app/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027'
+  app: 'https://app.aprencat.com/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027'
 };
 // Els set cels de les parròquies (fotografies originals; crèdits a credits.html)
 const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', ordino: 'Ordino', 'la-massana': 'La Massana', 'andorra-la-vella': 'Andorra la Vella', 'sant-julia': 'Sant Julià de Lòria', 'escaldes-engordany': 'Escaldes-Engordany' };
