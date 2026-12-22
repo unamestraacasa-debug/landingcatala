@@ -14,58 +14,28 @@ const CTA = {
   test: 'https://aprencat.com/test-de-nivell/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027',
   app: 'https://aprencat.com/app/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027'
 };
-const DESIGNS = {
-  nit: ['#040B24', '#0B2D6B', '#1C4290'],
-  aurora: ['#020A1C', '#0A2A5E', '#14417F'],
-  cim: ['#061433', '#13306B', '#3D61A8'],
-  neu: ['#0D2250', '#2C4F95', '#6F8FCF'],
-  alba: ['#0B1C47', '#4A3E85', '#E9876A']
-};
+// Els set cels de les parròquies (fotografies originals; crèdits a credits.html)
+const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', ordino: 'Ordino', 'la-massana': 'La Massana', 'andorra-la-vella': 'Andorra la Vella', 'sant-julia': 'Sant Julià de Lòria', 'escaldes-engordany': 'Escaldes-Engordany' };
+const photoUrl = k => (window.WISH_PHOTOS || {})[k] || `backgrounds/${k}/cel.webp`;
 const COLORS = ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4', '#F7A8D8'];
-// Estrelles de puntes fines amb els costats corbats cap endins (cap cercle ni lluna).
-// Cada forma: llista de raigs [angle en graus, llargada relativa] i gruix del centre (k).
-const RAYS8 = (diag, hor = 1) => [[-90, 1], [-45, diag], [0, hor], [45, diag], [90, 1], [135, diag], [180, hor], [225, diag]];
-const X4 = [[-135, 1], [-45, 1], [45, 1], [135, 1]];
-// v: radi de la vall entre raigs (gruix del centre) · c: com de corbats cap endins són els costats.
-const SPARKLES = {
-  brillant: { rays: RAYS8(.82), v: .09, c: .12 },
-  fina: { rays: RAYS8(.46), v: .07, c: .1 },
-  rosa: { rays: RAYS8(.58), v: .15, c: .14 },
-  creu: { rays: X4, v: .2, c: .22 },
-  estel8: { rays: RAYS8(.86), v: .13, c: .12 },
-  espurna: { rays: X4, smooth: .12 },
-  guspira: { rays: [[-90, 1], [-54, .6], [-18, .95], [18, .55], [54, .9], [90, .62], [126, .92], [162, .58], [198, .97], [234, .6]], v: .13, c: .12 },
-  estel: { rays: [[-90, 1], [0, .72], [90, 1], [180, .72]], v: .1, c: .32 },
-  compas: { rays: RAYS8(.44, .84), v: .17, c: .16 }
-};
-const SPARKLE_LIST = Object.keys(SPARKLES);
-// Formes que es poden triar com a estrella principal.
-const SHAPES = ['brillant', 'estel', 'rosa', 'espurna', 'guspira'];
-function sparklePath(ctx, kind, r) {
-  const sp = SPARKLES[kind] || SPARKLES.brillant, n = sp.rays.length, rad = d => d * Math.PI / 180;
-  const pt = (ang, len) => [Math.cos(rad(ang)) * r * len, Math.sin(rad(ang)) * r * len];
-  // Corba de A a B enfonsada cap al centre (c = 0, recta).
-  const seg = (A, B) => { const m = [(A[0] + B[0]) / 2 * (1 - sp.c), (A[1] + B[1]) / 2 * (1 - sp.c)]; ctx.quadraticCurveTo(m[0], m[1], B[0], B[1]); };
-  ctx.beginPath();
-  sp.rays.forEach(([ang, len], i) => {
-    const [ang2, len2] = sp.rays[(i + 1) % n];
-    const mid = (ang + (i + 1 === n ? ang2 + 360 : ang2)) / 2;
-    const tip = pt(ang, len), valley = pt(mid, sp.v || 0), next = pt(ang2, len2);
-    if (i === 0) ctx.moveTo(tip[0], tip[1]);
-    if (sp.smooth) { const k = pt(mid, sp.smooth); ctx.quadraticCurveTo(k[0], k[1], next[0], next[1]); } // costats corbats d'una punta a l'altra
-    else { seg(tip, valley); seg(valley, next); }
-  });
-  ctx.closePath();
+// Les formes de les estrelles són a formes.js; aquí es dibuixen plegades, com d'origami.
+const { list: SPARKLE_LIST, outline } = window.W27Formes;
+const SHAPES = ['brillant', 'estel', 'rosa', 'espurna', 'guspira']; // per a l'estrella principal
+function shade(hex, k) { // k > 0 aclareix, k < 0 enfosqueix
+  const n = parseInt(hex.slice(1), 16), to = k > 0 ? 255 : 12, f = Math.abs(k);
+  return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (to - v) * f)).join(',')})`;
 }
-// Estrella amb llum suau: forma de color i centre clar.
-function drawSparkle(ctx, kind, r, color, glow = 1) {
+function drawStar(ctx, kind, r, color, glow = 1) {
+  const pts = outline(kind);
   ctx.save();
-  if (glow) { ctx.shadowColor = color; ctx.shadowBlur = r * .9 * glow; }
-  ctx.fillStyle = color; sparklePath(ctx, kind, r); ctx.fill();
-  ctx.shadowBlur = 0; ctx.fillStyle = '#FFFBEF'; sparklePath(ctx, kind, r * .5); ctx.fill();
+  if (glow) { ctx.shadowColor = color; ctx.shadowBlur = r * .6 * glow; ctx.fillStyle = color; ctx.beginPath(); pts.forEach(([x, y]) => ctx.lineTo(x * r, -y * r)); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; }
+  pts.forEach((A, i) => {
+    const B = pts[(i + 1) % pts.length], side = Math.atan2(-(B[0] - A[0]), B[1] - A[1]); // cara que mira a la llum o a l'ombra
+    ctx.fillStyle = shade(color, Math.cos(side - 2.3) * .42); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(A[0] * r, -A[1] * r); ctx.lineTo(B[0] * r, -B[1] * r); ctx.closePath(); ctx.fill();
+  });
   ctx.restore();
 }
-function drawShape(ctx, kind, r, tint) { drawSparkle(ctx, SPARKLES[kind] ? kind : 'brillant', r * 1.5, tint, 1.4); }
+const starIcons = (root, color) => $$(`${root} canvas`).forEach(c => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 96, 96); x.translate(48, 48); drawStar(x, c.dataset.shape, 38, color, .5); });
 
 // ── Estat ───────────────────────────────────────────────────────────────────────────────
 const store = {
@@ -91,7 +61,7 @@ const country = (() => {
 })();
 let serverOffset = 0;
 let unlockAt = FALLBACK_UNLOCK;
-const state = { sky: null, publicId: params.get('c'), token: null, design: 'nit', color: COLORS[0], star: 'brillant', wishColor: COLORS[0], spot: null, openedAt: Date.now(), usedAi: false, revealed: false };
+const state = { sky: null, publicId: params.get('c'), token: null, design: 'canillo', color: COLORS[0], star: 'brillant', wishColor: COLORS[0], wishShape: SPARKLE_LIST[Math.floor(Math.random() * SPARKLE_LIST.length)], spot: null, openedAt: Date.now(), usedAi: false, revealed: false };
 const hashToken = new URLSearchParams(location.hash.slice(1)).get('k');
 if (hashToken) state.token = hashToken;
 if (!state.token && state.publicId) {
@@ -132,135 +102,75 @@ function track(event, extra = {}) {
 }
 const errText = e => t(`errors.${e.message}`) || t('errors.no_permes');
 
-// ── Cel animat ──────────────────────────────────────────────────────────────────────────
-const sky = (() => {
-  const cv = $('#sky'), cx = cv.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, dpr = 1, bg = [], wishes = [], parts = [], snow = [], design = 'nit', tint = COLORS[0], main = 'brillant';
-  let marker = null, onTap = null, demo = false, glowAll = 1, lightIdx = Infinity;
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(W * H / 5200);
-    bg = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * .8, r: Math.random() * 1.2 + .25, p: Math.random() * 6.3, s: .5 + Math.random() * 1.5, gold: Math.random() < .12, sp: Math.random() < .04 ? SPARKLE_LIST[Math.floor(Math.random() * SPARKLE_LIST.length)] : null }));
-    snow = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .6, v: .3 + Math.random() * .7, d: Math.random() * 6 }));
-  }
-  // Zona del cel on viuen les estrelles dels desitjos (a sobre de les muntanyes).
-  const area = () => ({ x0: W * .06, x1: W * .94, y0: H * .1, y1: H * .62 });
-  const pos = s => { const a = area(); return { x: a.x0 + s.x * (a.x1 - a.x0), y: a.y0 + s.y * (a.y1 - a.y0) }; };
-  function drawStar(x, y, r, color, alpha, i = 0) {
-    cx.save(); cx.globalAlpha = alpha; cx.translate(x, y);
-    drawSparkle(cx, SPARKLE_LIST[i % SPARKLE_LIST.length], r * 2.6, color, 1);
-    cx.restore();
-  }
-  function drawMain(time) {
-    const x = W / 2, y = H * .13, r = Math.min(W, 520) * .055, pulse = reduce ? 1 : 1 + Math.sin(time / 900) * .06;
-    cx.save(); cx.translate(x, y); cx.scale(pulse, pulse);
-    drawShape(cx, main, r, tint);
-    cx.restore();
-  }
-  function drawAurora(time) {
-    cx.save(); cx.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 3; k++) {
-      cx.beginPath();
-      for (let x = 0; x <= W; x += 12) {
-        const y = H * (.22 + k * .07) + Math.sin(x / 140 + time / 2600 + k) * 26 + Math.sin(x / 61 + time / 1700) * 9;
-        x ? cx.lineTo(x, y) : cx.moveTo(x, y);
-      }
-      cx.lineTo(W, H * .65); cx.lineTo(0, H * .65); cx.closePath();
-      const g = cx.createLinearGradient(0, H * .15, 0, H * .6);
-      g.addColorStop(0, ['#7FE3C42A', '#5EC8E01C', '#9C8CF21C'][k]); g.addColorStop(1, '#00000000');
-      cx.fillStyle = g; cx.fill();
-    }
-    cx.restore();
-  }
-  function frame(time) {
-    const c = DESIGNS[design] || DESIGNS.nit;
-    const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c[0]); g.addColorStop(.55, c[1]); g.addColorStop(1, c[2]);
-    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    if (design === 'aurora') drawAurora(time);
-    for (const s of bg) {
-      const a = reduce ? .7 : .35 + .65 * (.5 + .5 * Math.sin(time / 1000 * s.s + s.p));
-      cx.globalAlpha = a; cx.fillStyle = s.gold ? '#F6C86B' : '#fff';
-      if (s.sp) { cx.save(); cx.translate(s.x, s.y); sparklePath(cx, s.sp, 2.5 + s.r * 1.6); cx.fill(); cx.restore(); }
-      else { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill(); }
-    }
-    cx.globalAlpha = 1;
-    if (design === 'neu' && !reduce) {
-      cx.fillStyle = 'rgba(255,255,255,.8)';
-      for (const f of snow) { f.y += f.v; f.x += Math.sin(time / 1200 + f.d) * .3; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill(); }
-    }
-    drawMain(time);
-    wishes.forEach((s, i) => {
-      const p = pos(s), lit = i < lightIdx;
-      const tw = reduce ? 1 : .8 + .2 * Math.sin(time / 700 + i * 1.7);
-      drawStar(p.x, p.y, lit && glowAll > 1 ? 6.6 : 5.6, s.color || tint, (lit ? 1 : .35) * tw, i);
-    });
-    if (marker) {
-      const p = pos(marker), r = 10 + (reduce ? 0 : Math.sin(time / 300) * 3);
-      cx.strokeStyle = state.wishColor; cx.lineWidth = 2; cx.beginPath(); cx.arc(p.x, p.y, r + 8, 0, 7); cx.stroke();
-      drawStar(p.x, p.y, 4, state.wishColor, 1);
-    }
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const q = parts[i]; q.vx *= .985; q.vy = q.vy * .985 + .045; q.x += q.vx; q.y += q.vy; q.l -= q.d;
-      if (q.l <= 0) { parts.splice(i, 1); continue; }
-      cx.globalAlpha = Math.max(q.l, 0); cx.fillStyle = q.c; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 7); cx.fill();
-    }
-    cx.globalAlpha = 1;
-    requestAnimationFrame(frame);
-  }
-  function burst(x, y, colors) {
-    const n = reduce ? 0 : 70;
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283, v = 1.5 + Math.random() * 4.5;
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1.2 + Math.random() * 1.8, l: 1, d: .008 + Math.random() * .012, c: colors[i % colors.length] });
-    }
-  }
-  function fireworks(times = 6) {
-    for (let k = 0; k < times; k++) setTimeout(() => burst(W * (.15 + Math.random() * .7), H * (.12 + Math.random() * .35), ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4']), k * 380);
-  }
-  cv.addEventListener('click', e => {
-    const a = area();
-    const nx = (e.clientX - a.x0) / (a.x1 - a.x0), ny = (e.clientY - a.y0) / (a.y1 - a.y0);
-    if (onTap === 'place') {
-      if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
-      marker = { x: nx, y: ny }; state.spot = marker; burst(e.clientX, e.clientY, [state.wishColor, '#fff']);
-      return;
-    }
-    if (typeof onTap === 'function') {
-      let best = -1, bd = 26 * 26;
-      wishes.forEach((s, i) => { const p = pos(s), d = (p.x - e.clientX) ** 2 + (p.y - e.clientY) ** 2; if (d < bd) { bd = d; best = i; } });
-      if (best >= 0) onTap(wishes[best], best);
-    }
+// ── Cel ─────────────────────────────────────────────────────────────────────────────────
+// L'escena 3D és a escena3d.js. Si el navegador no té WebGL, es dibuixa un cel pla amb les mateixes funcions.
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PHOTO = 1672 / 941;
+const photos = {}; // imatges ja carregades
+const loadPhoto = k => photos[k] || (photos[k] = new Promise(done => { const i = new Image(); i.onload = () => done(i); i.onerror = () => { delete photos[k]; done(null); }; i.src = photoUrl(k); }));
+let shownPhoto = '';
+async function setPhoto(k) { // canvi suau d'una parròquia a l'altra
+  if (!PARISHES[k]) k = 'canillo';
+  if (k === shownPhoto) return; shownPhoto = k;
+  const im = await loadPhoto(k); if (!im || shownPhoto !== k) return;
+  $$('#bg, #bg-wide').forEach(box => {
+    const el = document.createElement('img'); el.src = im.src; el.alt = ''; box.append(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+    setTimeout(() => { while (box.children.length > 1 && box.lastChild.classList.contains('on')) box.firstChild.remove(); }, 1500);
   });
-  addEventListener('resize', resize);
-  resize(); requestAnimationFrame(frame);
+}
+// La mateixa fotografia, dibuixada en una imatge per compartir: acaba a l'alçada b i es fon amb la nit
+async function drawPhoto(ctx, w, h, k, b) {
+  ctx.fillStyle = '#050F2B'; ctx.fillRect(0, 0, w, h);
+  const im = await loadPhoto(PARISHES[k] ? k : 'canillo'); if (!im) return;
+  const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * PHOTO); const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, c.height);
+  if (b < 1) { const g = x.createLinearGradient(0, c.height * .9, 0, c.height); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = g; x.fillRect(0, c.height * .9, w, c.height * .1); }
+  ctx.drawImage(c, 0, Math.round(h * b - c.height));
+}
+const flatSky = cv => {
+  const cx = cv.getContext('2d'), B = { base: [.12, .3], sheet: [.1, .22] };
+  let area = B.base, tint = COLORS[0], main = 'brillant', list = [], mark = null, W, H;
+  const at = s => { const w = Math.min(W, 600); return [(W - w) / 2 + w * (.08 + s.x * .84), H * (area[0] + s.y * (area[1] - area[0]))]; };
+  const star = (s, r) => { const [x, y] = at(s); cx.save(); cx.translate(x, y); drawStar(cx, s.shape, r, s.color); cx.restore(); };
+  function draw() {
+    const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    cx.save(); cx.translate(W / 2, H * (area[0] + .03)); drawStar(cx, main, 34, tint); cx.restore();
+    list.forEach(s => star(s, 17)); if (mark) star(mark, 26);
+  }
+  addEventListener('resize', draw); cv.classList.add('on');
   return {
-    look(d, c, m) { design = d; tint = c; main = m; document.body.className = document.body.className.replace(/\bd-\w+/g, '') + ` d-${d}`; },
-    setWishes(list) { wishes = list.slice(); },
-    addWish(s) { wishes.push(s); const p = pos(s); burst(p.x, p.y, [s.color, '#fff', '#F6C86B']); },
-    setTap(fn) { onTap = fn; },
-    setMarker(m) { marker = m; },
-    fireworks,
-    reveal(onDone) {
-      glowAll = 2; lightIdx = 0; fireworks(8);
-      const step = () => { lightIdx++; if (lightIdx < wishes.length) setTimeout(step, Math.max(90, 900 / Math.max(wishes.length, 1))); else onDone && onDone(); };
-      setTimeout(step, 700);
+    look(c, m) { tint = c; main = m; draw(); }, view(v) { area = B[v] || B.base; draw(); },
+    setWishes(l) { list = l.map((s, i) => ({ ...s, src: s, shape: s.shape || SPARKLE_LIST[i % SPARKLE_LIST.length] })); draw(); }, addWish(s) { list.push({ ...s, src: s }); draw(); },
+    setMarker(m) { mark = m; draw(); }, sparkle() {}, fireworks() {}, dim() {}, full() {}, reveal(f) { f && f(); },
+    snapshot(w, h, v, { stars = true } = {}) { // mateix dibuix, a la mida de la imatge
+      const c = document.createElement('canvas'); c.width = w; c.height = h; if (!stars) return c; const x = c.getContext('2d'), k = w / 390;
+      x.save(); x.translate(w / 2, h * .285); drawStar(x, main, 34 * k, tint); x.restore();
+      list.forEach(s => { x.save(); x.translate(w * (.08 + s.x * .84), h * (.27 + s.y * .15)); drawStar(x, s.shape, 17 * k, s.color); x.restore(); }); return c;
     },
-    dim() { lightIdx = 0; },
-    full() { lightIdx = Infinity; },
-    demoStars() {
-      wishes = [{ x: .14, y: .5, color: '#F6C86B' }, { x: .3, y: .2, color: '#F28B6B' }, { x: .52, y: .58, color: '#FFFFFF' }, { x: .7, y: .28, color: '#7FE3C4' }, { x: .86, y: .55, color: '#A7B6E8' }, { x: .42, y: .38, color: '#F7A8D8' }];
-    },
-    area, pos
+    hit(x, y) { const s = list.find(q => { const p = at(q); return Math.hypot(p[0] - x, p[1] - y) < 28; }); return s ? s.src : null; },
+    place(x, y) { const w = Math.min(W, 600), u = ((x - (W - w) / 2) / w - .08) / .84, v = (y / H - area[0]) / (area[1] - area[0]); return u < 0 || u > 1 || v < -.2 || v > 1.2 ? null : { x: u, y: Math.min(.98, Math.max(.02, v)) }; }
   };
+};
+const sky = (() => {
+  const cv = $('#sky'); let s;
+  try { s = window.Escena3D.create({ canvas: cv, outline, shapes: SPARKLE_LIST, reduce }); }
+  catch { const c = cv.cloneNode(); cv.replaceWith(c); s = flatSky(c); }
+  const look = s.look; s.look = (k, c, m) => { setPhoto(k); look(c, m); };
+  let onTap = null;
+  $('#sky').addEventListener('click', e => { if (onTap) onTap(e.clientX, e.clientY); });
+  s.onTap = fn => { onTap = fn; };
+  s.onStar = fn => { onTap = fn && ((x, y) => { const w = s.hit(x, y); if (w) fn(w); }); };
+  return s;
 })();
+const DEMO = [[.1, .55, '#F6C86B', 'rosa'], [.27, .2, '#F28B6B', 'estel8'], [.33, .82, '#FFFFFF', 'estel'], [.72, .3, '#7FE3C4', 'fina'], [.9, .66, '#A7B6E8', 'guspira'], [.62, .8, '#F7A8D8', 'espurna']].map(([x, y, color, shape]) => ({ x, y, color, shape }));
 
 // ── Interfície ──────────────────────────────────────────────────────────────────────────
 function applyTexts() {
   document.documentElement.lang = lang;
   $$('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   $$('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
+  $$('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
+  $$('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
   $$('[data-cta]').forEach(el => { el.href = CTA[el.dataset.cta]; });
   const sel = $('#lang');
   if (!sel.options.length) for (const k of Object.keys(T)) sel.add(new Option(T[k].langName, k));
@@ -268,10 +178,14 @@ function applyTexts() {
   renderChoices();
   if (state.sky) renderSkyTexts();
 }
+let tour = 0; // a la portada, els set cels van passant
 function show(view) {
   $$('.view').forEach(v => { v.hidden = v.id !== `v-${view}`; });
-  [...document.body.classList].forEach(c => { if (c.startsWith('v-') || c === 'reading') document.body.classList.remove(c); });
+  [...document.body.classList].forEach(c => { if (c.startsWith('v-')) document.body.classList.remove(c); });
   document.body.classList.add(`v-${view}`);
+  clearInterval(tour);
+  document.body.classList.toggle('compact', view === 'create' || view === 'write');
+  sky.view(view === 'create' || view === 'write' ? 'sheet' : 'base');
   scrollTo({ top: 0 });
 }
 function toast(msg) {
@@ -292,32 +206,39 @@ function fmtCount(ms) {
   const p = n => String(n).padStart(2, '0');
   return `${d ? `<b>${d}</b> ${t('d')} ` : ''}<b>${p(h)}</b>${t('h')} <b>${p(m)}</b>${t('m')} <b>${p(sec)}</b>${t('s')}`;
 }
+function leftWords() { // «9 dies i 2 h»
+  const m = Math.max(0, Math.floor((unlockAt - Date.now() - serverOffset) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
+  const days = d === 1 ? t('day1') : `${d} ${t('d')}`;
+  return d ? (h ? `${days} ${t('and')} ${h} h` : days) : h ? `${h} h ${t('and')} ${m % 60} min` : `${m} min`;
+}
 function startClock() {
   clearInterval(startClock.tm);
   const tick = () => {
     const left = unlockAt - (Date.now() + serverOffset);
     for (const id of ['#home-clock', '#owner-clock']) { const el = $(id); if (el) el.innerHTML = left > 0 ? fmtCount(left) : t('opened'); }
+    if (state.sky) $('#visitor-left').textContent = left > 0 ? t('leftToLeave', { t: leftWords() }) : t('lateLeave');
     if (left <= 0 && state.sky && state.token && !state.sky.unlocked) { clearInterval(startClock.tm); loadOwner(); }
   };
   tick(); startClock.tm = setInterval(tick, 1000);
 }
 
 function renderChoices() {
-  const dc = $('#design-choices');
-  dc.innerHTML = Object.keys(DESIGNS).map(k => `<label class="choice"><input type="radio" name="design" value="${k}" ${k === state.design ? 'checked' : ''}>
-    <span class="thumb" style="background:linear-gradient(180deg,${DESIGNS[k].join(',')})"></span>${t(`designs.${k}`)}</label>`).join('');
+  $('#design-choices').innerHTML = Object.entries(PARISHES).map(([k, n]) => `<label class="choice"><input type="radio" name="design" value="${k}" ${k === state.design ? 'checked' : ''}>
+    <span class="thumb" data-design="${k}"></span>${n}</label>`).join('');
+  $$('[data-design]').forEach(el => { el.style.backgroundImage = `url("${photoUrl(el.dataset.design)}")`; });
   const sw = (name, sel) => COLORS.map(c => `<label class="swatch"><input type="radio" name="${name}" value="${c}" ${c === sel ? 'checked' : ''} aria-label="${c}"><span style="background:${c};color:${c}"></span></label>`).join('');
   $('#color-choices').innerHTML = sw('color', state.color);
   $('#wish-colors').innerHTML = sw('wcolor', state.wishColor);
-  $('#star-choices').innerHTML = SHAPES.map(k => `<label class="choice"><input type="radio" name="star" value="${k}" ${k === state.star ? 'checked' : ''}>
-    <span class="thumb" aria-hidden="true"><canvas width="96" height="96" data-shape="${k}"></canvas></span>${t(`stars.${k}`)}</label>`).join('');
-  $$('#star-choices canvas').forEach(c => { const x = c.getContext('2d'); x.translate(48, 50); drawShape(x, c.dataset.shape, 20, state.color); });
+  const stars = (name, list, sel, label) => list.map(k => `<label class="choice"><input type="radio" name="${name}" value="${k}" ${k === sel ? 'checked' : ''} aria-label="${t(`stars.${k}`)}">
+    <span class="thumb" aria-hidden="true"><canvas width="96" height="96" data-shape="${k}"></canvas></span>${label ? t(`stars.${k}`) : ''}</label>`).join('');
+  $('#star-choices').innerHTML = stars('star', SHAPES, state.star, true); starIcons('#star-choices', state.color);
+  $('#shape-choices').innerHTML = stars('wshape', SPARKLE_LIST, state.wishShape, false); starIcons('#shape-choices', state.wishColor);
 }
-
 // ── Portada ─────────────────────────────────────────────────────────────────────────────
 function home() {
-  show('home'); sky.look('nit', COLORS[0], 'brillant'); sky.demoStars(); sky.full();
-  sky.setTap(() => openModal('#m-demo'));
+  show('home'); sky.look('canillo', COLORS[0], 'brillant'); sky.setWishes(DEMO, DEMO.length);
+  const all = Object.keys(PARISHES); let i = 0; if (!reduce) tour = setInterval(() => { if (!document.hidden) setPhoto(all[++i % all.length]); }, 6000);
+  sky.onStar(() => toast(t('demoLocked')));
   const own = store.get('w27own', []);
   const link = $('#my-sky-link');
   if (own.length) { link.hidden = false; link.href = `${BASE}?c=${own[0].id}#k=${own[0].token}`; }
@@ -328,12 +249,11 @@ $$('[data-go="create"]').forEach(a => a.addEventListener('click', e => { e.preve
 // ── Crear ───────────────────────────────────────────────────────────────────────────────
 function createView() {
   show('create'); history.replaceState(null, '', `${BASE}#crear`);
-  sky.setWishes([]); sky.setTap(null); sky.look(state.design, state.color, state.star);
-  $('#create-form [name=name]').focus({ preventScroll: true });
+  sky.setWishes([]); sky.setMarker(null); sky.onTap(null); sky.look(state.design, state.color, state.star);
 }
 $('#create-form').addEventListener('change', e => {
   if (e.target.name === 'design') state.design = e.target.value;
-  if (e.target.name === 'color') { state.color = e.target.value; $$('#star-choices canvas').forEach(c => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 96, 96); x.translate(48, 50); drawShape(x, c.dataset.shape, 20, state.color); }); }
+  if (e.target.name === 'color') { state.color = e.target.value; starIcons('#star-choices', state.color); }
   if (e.target.name === 'star') state.star = e.target.value;
   sky.look(state.design, state.color, state.star);
 });
@@ -350,8 +270,7 @@ $('#create-form').addEventListener('submit', async e => {
     own.unshift({ id: r.public_id, token: r.owner_token, name }); store.set('w27own', own.slice(0, 5));
     state.publicId = r.public_id; state.token = r.owner_token;
     history.replaceState(null, '', `${BASE}?c=${r.public_id}#k=${r.owner_token}`);
-    sky.fireworks(4);
-    await loadOwner(true);
+    await loadOwner(true); sky.fireworks(5);
   } catch (ex) { err.textContent = errText(ex); err.hidden = false; }
   btn.disabled = false; btn.textContent = t('createBtn');
 });
@@ -364,7 +283,7 @@ function renderSkyTexts() {
   const s = state.sky;
   $('#owner-title').textContent = t('skyOf', { name: s.name });
   $('#owner-count').textContent = countText(s.count);
-  $('#visitor-title').textContent = t('visitorTitle', { name: s.name });
+  $('#visitor-title').textContent = t('skyOf', { name: s.name }); $('#pick-title').textContent = t('pickTitle', { name: s.name });
   $('#visitor-count').textContent = countText(s.count);
 }
 function syncTime(s) {
@@ -376,8 +295,12 @@ async function loadOwner(justCreated = false) {
   try { s = await rpc('wish_owner_sky', { p_public_id: state.publicId, p_token: state.token }); }
   catch (e) { if (e.message === 'acces_denegat') { state.token = null; return visitor(); } return notFound(); }
   state.sky = s; syncTime(s); show('owner'); renderSkyTexts();
-  sky.look(s.design, s.color, s.main_star); sky.setWishes(s.stars); sky.setTap(null);
-  $('#owner-ready').hidden = !justCreated;
+  // Les estrelles arribades des de l'última visita entren volant.
+  const seen = store.get('w27seen', {}), fresh = s.unlocked ? 0 : Math.max(0, Math.min(8, s.count - (seen[state.publicId] || 0)));
+  seen[state.publicId] = s.count; store.set('w27seen', seen);
+  sky.look(s.design, s.color, s.main_star); sky.setMarker(null); sky.setWishes(s.stars, fresh); sky.onStar(() => toast(t('secretStar')));
+  $('#owner-new').hidden = !fresh; $('#owner-new').textContent = fresh === 1 ? t('newStar') : t('newStars', { n: fresh });
+  $('#owner-ready').hidden = s.count > 0 || s.unlocked;
   $('#owner-count-box').hidden = s.unlocked;
   $('#owner-open').hidden = !s.unlocked;
   $('#keep-sending').hidden = !s.unlocked;
@@ -390,8 +313,7 @@ async function loadOwner(justCreated = false) {
 }
 function enableReading() {
   $('#tap-hint').hidden = false; $('#open-wishes').hidden = true; $('#music-btn').hidden = false;
-  document.body.classList.add('reading');
-  sky.setTap(w => showWish(w));
+  sky.onStar(w => showWish(w));
 }
 $('#open-wishes').addEventListener('click', () => {
   state.revealed = true; track('unlock_view');
@@ -401,10 +323,12 @@ let currentWish = null;
 function showWish(w) {
   currentWish = w;
   $('#wish-from').textContent = w.author ? t('from', { name: w.author }) : t('fromAnon');
-  $('#wish-msg').textContent = w.message;
+  $('#wish-msg').textContent = w.message; const c = $('#wish-star'), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 240, 240); x.translate(120, 120); drawStar(x, w.shape || 'brillant', 88, w.color, 1);
   $('#wish-report').textContent = t('report'); $('#wish-report').disabled = false;
+  $('#wish-next').hidden = state.sky.stars.length < 2;
   openModal('#m-wish');
 }
+$('#wish-next').addEventListener('click', () => { const l = state.sky.stars; showWish(l[(l.findIndex(w => w.id === currentWish.id) + 1) % l.length]); });
 $('#wish-report').addEventListener('click', async () => {
   if (!currentWish) return;
   try {
@@ -440,6 +364,7 @@ $('#sh-qr').addEventListener('click', () => {
   openModal('#m-qr'); track('qr');
 });
 $('#sh-story').addEventListener('click', async () => {
+  copy(skyUrl()); // així només cal enganxar-lo a l'adhesiu d'enllaç d'Instagram
   const blob = await storyImage();
   const url = URL.createObjectURL(blob);
   $('#story-img').src = url; $('#story-dl').href = url;
@@ -466,77 +391,47 @@ function drawQr(canvas, text, size) {
 }
 
 // ── Imatges (stories i desig) ───────────────────────────────────────────────────────────
-function paintSky(ctx, w, h, s) {
-  const c = DESIGNS[s.design] || DESIGNS.nit;
-  const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, c[0]); g.addColorStop(.55, c[1]); g.addColorStop(1, c[2]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 260; i++) { ctx.globalAlpha = .3 + rnd() * .7; ctx.fillStyle = rnd() < .15 ? '#F6C86B' : '#fff'; ctx.beginPath(); ctx.arc(rnd() * w, rnd() * h * .75, rnd() * 2.2 + .5, 0, 7); ctx.fill(); }
-  ctx.globalAlpha = 1;
-  // Muntanyes
-  const peaks = [[.62, '#0A1F4E', [0, .76, .1, .68, .2, .73, .32, .62, .44, .71, .55, .64, .68, .74, .8, .6, .92, .7, 1, .66]], [.0, '#040C24', [0, .86, .2, .82, .42, .86, .64, .81, .86, .86, 1, .84]]];
-  for (const [, col, p] of peaks) {
-    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, h);
-    for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i] * w, p[i + 1] * h);
-    ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
-  }
-  // Estrelles dels desitjos
-  (s.stars || []).forEach((st, i) => {
-    ctx.save(); ctx.translate(w * (.06 + st.x * .88), h * (.1 + st.y * .5));
-    drawSparkle(ctx, SPARKLE_LIST[i % SPARKLE_LIST.length], w * .022, st.color, 1);
-    ctx.restore();
-  });
-}
 function loadFonts() {
-  return Promise.all(['italic 400 80px "Instrument Serif"', '600 40px Sora', '700 40px Sora'].map(f => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready);
+  return Promise.all(['italic 400 80px "Instrument Serif"', '400 80px "Instrument Serif"', '600 40px Sora', '700 40px Sora'].map(f => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready);
 }
-function wrap(ctx, text, x, y, maxW, lh) {
-  const words = text.split(/\s+/); let line = '', lines = [];
-  for (const w of words) { const test = line ? `${line} ${w}` : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
-  if (line) lines.push(line);
-  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh));
-  return lines.length * lh;
+function wrapLines(ctx, text, max) {
+  const out = []; for (const par of text.split('\n')) { let line = ''; for (const w of par.split(/\s+/)) { const next = line ? `${line} ${w}` : w; if (line && ctx.measureText(next).width > max) { out.push(line); line = w; } else line = next; } out.push(line); } return out;
 }
+const SERIF = '"Instrument Serif", Georgia, serif', SANS = 'Sora, system-ui, sans-serif';
+function fitText(ctx, text, x, y, max, size, style) { do { ctx.font = `${style} ${size}px ${SERIF}`; size -= 4; } while (ctx.measureText(text).width > max && size > 40); ctx.fillText(text, x, y); }
+const logo = new Image(); logo.src = $('.brand img').src;
+function drawLogo(ctx, x, y, h) { // el logotip és blau: el pintem de blanc
+  if (!logo.naturalWidth) return; const w = h * logo.naturalWidth / logo.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(logo, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); ctx.drawImage(c, x, y);
+}
+// Imatge per a stories: deixa un espai buit perquè hi vagi l'adhesiu d'enllaç d'Instagram.
 async function storyImage() {
   await loadFonts();
-  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d'), s = state.sky;
-  paintSky(ctx, W, H, s);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#F6C86B'; ctx.font = 'italic 400 230px "Instrument Serif", Georgia, serif';
-  ctx.fillText('2027', W / 2, 330);
-  ctx.fillStyle = '#fff'; ctx.font = 'italic 400 96px "Instrument Serif", Georgia, serif';
-  wrap(ctx, t('skyOf', { name: s.name }), W / 2, 450, 900, 86);
-  // Estrella principal al centre
-  const sx = W / 2, sy = 790, glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 260);
-  glow.addColorStop(0, (s.color || '#F6C86B') + 'aa'); glow.addColorStop(1, (s.color || '#F6C86B') + '00');
-  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 260, 0, 7); ctx.fill();
-  ctx.save(); ctx.translate(sx, sy); drawShape(ctx, s.main_star, 78, s.color || '#F6C86B'); ctx.restore();
-  ctx.font = '600 44px Sora, system-ui, sans-serif'; ctx.fillStyle = '#F4F7FF';
-  wrap(ctx, t('shareText'), W / 2, 1120, 880, 60);
-  // QR i adreça
-  const qr = document.createElement('canvas'); qr.width = qr.height = 260; drawQr(qr, skyUrl(), 260);
-  ctx.fillStyle = '#fff'; roundRect(ctx, W / 2 - 160, 1360, 320, 320, 28); ctx.fill();
-  ctx.drawImage(qr, W / 2 - 130, 1390);
-  ctx.fillStyle = '#F6C86B'; ctx.font = '700 40px Sora, system-ui, sans-serif'; ctx.fillText('aprencat.com/2027', W / 2, 1760);
-  ctx.fillStyle = 'rgba(244,247,255,.7)'; ctx.font = '600 30px Sora, system-ui, sans-serif'; ctx.fillText('by AprènCat', W / 2, 1810);
+  const W = 1080, H = 1920, X = 96, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), s = state.sky, B = .7;
+  await drawPhoto(ctx, W, H, s.design, B); ctx.drawImage(sky.snapshot(W, H, 'story'), 0, 0);
+  drawLogo(ctx, X, 226, 44);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 32px ${SANS}`;
+  ctx.fillText(s.unlocked ? t('opened') : t('leftShort', { t: leftWords() }), W - X, 260);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#FFF3D0'; fitText(ctx, t('skyOf', { name: s.name }), X - 4, 420, W - X * 2, 168, 'italic 400');
+  ctx.fillStyle = '#fff'; fitText(ctx, s.count === 0 ? t('storyZero') : s.count === 1 ? t('storyOne') : t('storyMany', { n: s.count }), X, 1462, W - X * 2, 92, '400');
+  ctx.fillStyle = '#F6C86B'; fitText(ctx, s.unlocked ? t('lateLeave') : t('storyOpen'), X, 1556, W - X * 2, 92, 'italic 400');
+  ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 34px ${SANS}`; ctx.fillText(t('storyHere'), X, 1640);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 async function wishImage(w) {
   await loadFonts();
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
-  paintSky(ctx, W, H, { ...state.sky, stars: [] });
-  ctx.fillStyle = 'rgba(9,26,66,.78)'; roundRect(ctx, 80, 220, W - 160, 820, 48); ctx.fill();
-  ctx.textAlign = 'center'; ctx.fillStyle = '#F6C86B'; ctx.font = 'italic 400 96px "Instrument Serif", Georgia, serif'; ctx.fillText('2027', W / 2, 345);
-  for (const dx of [-150, 150]) { ctx.save(); ctx.translate(W / 2 + dx, 312); drawShape(ctx, 'estel', 18, '#F6C86B'); ctx.restore(); }
-  ctx.fillStyle = '#fff'; ctx.font = 'italic 400 64px "Instrument Serif", Georgia, serif';
-  wrap(ctx, w.message, W / 2, 470, W - 280, 76);
-  ctx.fillStyle = '#A7B6E8'; ctx.font = '600 38px Sora, system-ui, sans-serif';
-  ctx.fillText(w.author ? t('from', { name: w.author }) : t('fromAnon'), W / 2, 990);
-  ctx.fillStyle = '#F6C86B'; ctx.font = '700 36px Sora, system-ui, sans-serif'; ctx.fillText('aprencat.com/2027', W / 2, 1270);
+  await drawPhoto(ctx, W, H, state.sky.design, 1);
+  ctx.save(); ctx.translate(W / 2, 170); drawStar(ctx, w.shape || 'brillant', 82, w.color || '#F6C86B', 1.4); ctx.restore();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; let size = 92, lines;
+  do { size -= 4; ctx.font = `italic 400 ${size}px ${SERIF}`; lines = wrapLines(ctx, w.message, W - 200); } while (lines.length * size * 1.12 > 520 && size > 30);
+  let y = 300 + (520 - lines.length * size * 1.12) / 2.6 + size * .8; for (const l of lines) { ctx.fillText(l, W / 2, y); y += size * 1.12; }
+  ctx.fillStyle = '#F6C86B'; ctx.font = `600 34px ${SANS}`; ctx.fillText(w.author ? t('from', { name: w.author }) : t('fromAnon'), W / 2, y + 10);
+  ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 28px ${SANS}`; ctx.fillText('aprencat.com/2027', W / 2, 1296);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
-function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
 // ── Visitant ────────────────────────────────────────────────────────────────────────────
 async function visitor() {
@@ -544,16 +439,24 @@ async function visitor() {
   try { s = await rpc('wish_get_sky', { p_public_id: state.publicId }); } catch { return notFound(); }
   if (!s) return notFound();
   state.sky = s; syncTime(s); show('visitor'); renderSkyTexts();
-  sky.look(s.design, s.color, s.main_star); sky.setWishes(s.stars); sky.setTap(null); sky.full();
+  sky.look(s.design, s.color, s.main_star); sky.setWishes(s.stars, Math.min(3, s.stars.length)); sky.onStar(() => toast(t('secretStar'))); startClock();
   track('visit_sky');
 }
 $('#leave-star').addEventListener('click', writeView);
+const mark = () => sky.setMarker({ ...state.spot, shape: state.wishShape, color: state.wishColor });
+function writeStep(n) { $('#step-1').hidden = n !== 1; $('#step-2').hidden = n !== 2; scrollTo({ top: 0 }); }
 function writeView() {
-  show('write'); state.openedAt = Date.now(); state.usedAi = false;
-  const a = { x: .15 + Math.random() * .7, y: .1 + Math.random() * .6 };
-  state.spot = a; sky.setMarker(a); sky.setTap('place');
+  show('write'); writeStep(1); state.openedAt = Date.now(); state.usedAi = false;
+  state.spot = { x: .2 + Math.random() * .6, y: .7 + Math.random() * .25 }; mark();
+  sky.onTap((x, y) => { const p = sky.place(x, y); if (p) { state.spot = p; mark(); sky.sparkle(); } });
 }
-$('#wish-form').addEventListener('change', e => { if (e.target.name === 'wcolor') state.wishColor = e.target.value; });
+$('#to-step-2').addEventListener('click', () => { writeStep(2); sky.sparkle(); $('#wish-form [name=message]').focus({ preventScroll: true }); });
+$('#to-step-1').addEventListener('click', () => writeStep(1));
+$('#write-close').addEventListener('click', () => { sky.setMarker(null); show('visitor'); sky.onStar(() => toast(t('secretStar'))); });
+$('#wish-form').addEventListener('change', e => {
+  if (e.target.name === 'wcolor') { state.wishColor = e.target.value; starIcons('#shape-choices', state.wishColor); mark(); }
+  if (e.target.name === 'wshape') { state.wishShape = e.target.value; mark(); sky.sparkle(); }
+});
 $('#wish-form [name=message]').addEventListener('input', e => { $('#msg-count').textContent = `${e.target.value.length}/500`; });
 $('#wish-form [name=anon]').addEventListener('change', e => { const a = $('#wish-form [name=author]'); a.disabled = e.target.checked; });
 $('#wish-form').addEventListener('submit', async e => {
@@ -568,13 +471,13 @@ $('#wish-form').addEventListener('submit', async e => {
     const r = await rpc('wish_add_star', {
       p_public_id: state.publicId, p_author: f.anon.checked ? null : (f.author.value.trim() || null), p_message: message,
       p_color: state.wishColor, p_x: spot.x, p_y: spot.y, p_lang: lang, p_client: client, p_used_ai: state.usedAi,
-      p_elapsed_ms: Date.now() - state.openedAt, p_trap: f.website.value
+      p_elapsed_ms: Date.now() - state.openedAt, p_trap: f.website.value, p_shape: state.wishShape
     });
-    sky.setMarker(null); sky.setTap(null);
-    state.sky.stars.push({ x: spot.x, y: spot.y, color: state.wishColor }); state.sky.count = r.count;
-    sky.addWish({ x: spot.x, y: spot.y, color: state.wishColor }); sky.fireworks(7);
+    sky.setMarker(null); sky.onStar(() => toast(t('secretStar')));
+    const mine = { x: spot.x, y: spot.y, color: state.wishColor, shape: state.wishShape };
+    state.sky.stars.push(mine); state.sky.count = r.count;
     f.reset(); $('#msg-count').textContent = '0/500'; $('#ai-out').innerHTML = '';
-    show('sent');
+    show('sent'); sky.addWish(mine); setTimeout(() => sky.fireworks(5), 1500);
   } catch (ex) { err.textContent = errText(ex); err.hidden = false; }
   btn.disabled = false; btn.textContent = t('send');
 });
@@ -625,7 +528,7 @@ $('#music-btn').addEventListener('click', e => {
   play();
 });
 
-function notFound() { show('notfound'); sky.look('nit', COLORS[0], 'brillant'); sky.setWishes([]); }
+function notFound() { show('notfound'); sky.look('canillo', COLORS[0], 'brillant'); sky.setWishes([]); sky.onTap(null); }
 
 // ── Inici ───────────────────────────────────────────────────────────────────────────────
 applyTexts();
