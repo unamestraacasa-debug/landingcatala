@@ -22,7 +22,34 @@ const DESIGNS = {
   alba: ['#0B1C47', '#4A3E85', '#E9876A']
 };
 const COLORS = ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4', '#F7A8D8'];
-const STAR_ICONS = { estrella: '★', estel: '✦', cor: '♥', flor: '✿', cometa: '☄' };
+const SHAPES = ['estrella', 'estel', 'cor', 'flor', 'cometa'];
+// Dibuixa l'estrella principal centrada a (0,0). Res de cercles grans ni llunes: halo suau i forma d'estrella.
+function drawShape(ctx, kind, r, tint) {
+  ctx.save();
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4);
+  g.addColorStop(0, tint + '66'); g.addColorStop(.45, tint + '22'); g.addColorStop(1, tint + '00');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, 7); ctx.fill();
+  // raigs fins
+  ctx.strokeStyle = tint + '99'; ctx.lineWidth = Math.max(1, r * .05); ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15); ctx.lineTo(Math.cos(a) * r * 2.1, Math.sin(a) * r * 2.1); ctx.stroke(); }
+  const star = (pts, inner, rr = r) => { ctx.beginPath(); for (let i = 0; i < pts * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / pts, q = i % 2 ? rr * inner : rr; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); ctx.fill(); };
+  ctx.fillStyle = '#FFF8E6';
+  if (kind === 'cor') {
+    ctx.beginPath(); ctx.moveTo(0, r * .9); ctx.bezierCurveTo(-r * 1.6, -r * .2, -r * .7, -r * 1.3, 0, -r * .45); ctx.bezierCurveTo(r * .7, -r * 1.3, r * 1.6, -r * .2, 0, r * .9); ctx.fill();
+  } else if (kind === 'flor') {
+    ctx.beginPath(); for (let i = 0; i < 6; i++) { ctx.moveTo(0, 0); ctx.ellipse(Math.cos(i * 1.047) * r * .55, Math.sin(i * 1.047) * r * .55, r * .42, r * .26, i * 1.047, 0, 7); } ctx.fill();
+    ctx.fillStyle = tint; star(5, .5, r * .3);
+  } else if (kind === 'cometa') {
+    const tg = ctx.createLinearGradient(0, 0, -r * 4.6, r * 2.2); tg.addColorStop(0, '#FFF8E6cc'); tg.addColorStop(1, '#FFF8E600');
+    ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(r * .1, -r * .35); ctx.lineTo(-r * 4.6, r * 2.2); ctx.lineTo(r * .35, r * .1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFF8E6'; star(4, .3, r * .85);
+  } else if (kind === 'estel') {
+    star(4, .28);
+  } else {
+    star(5, .45);
+  }
+  ctx.restore();
+}
 
 // ── Estat ───────────────────────────────────────────────────────────────────────────────
 const store = {
@@ -117,23 +144,8 @@ const sky = (() => {
   function drawMain(time) {
     const x = W / 2, y = H * .13, r = Math.min(W, 520) * .055, pulse = reduce ? 1 : 1 + Math.sin(time / 900) * .06;
     cx.save(); cx.translate(x, y); cx.scale(pulse, pulse);
-    const g = cx.createRadialGradient(0, 0, 0, 0, 0, r * 3.2);
-    g.addColorStop(0, tint + 'aa'); g.addColorStop(1, tint + '00');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, r * 3.2, 0, 7); cx.fill();
-    cx.fillStyle = '#FFF8E6'; cx.beginPath();
-    if (main === 'cor') {
-      cx.moveTo(0, r * .9); cx.bezierCurveTo(-r * 1.6, -r * .2, -r * .7, -r * 1.3, 0, -r * .45); cx.bezierCurveTo(r * .7, -r * 1.3, r * 1.6, -r * .2, 0, r * .9);
-    } else if (main === 'flor') {
-      for (let i = 0; i < 6; i++) { cx.ellipse(Math.cos(i * 1.047) * r * .55, Math.sin(i * 1.047) * r * .55, r * .42, r * .26, i * 1.047, 0, 7); }
-    } else if (main === 'cometa') {
-      const tg = cx.createLinearGradient(0, 0, -r * 5, r * 2.4); tg.addColorStop(0, '#FFF8E6'); tg.addColorStop(1, '#FFF8E600');
-      cx.fillStyle = tg; cx.moveTo(0, -r * .4); cx.lineTo(-r * 5, r * 2.4); cx.lineTo(r * .3, r * .3); cx.fill();
-      cx.fillStyle = '#FFF8E6'; cx.beginPath(); cx.arc(0, 0, r * .55, 0, 7);
-    } else {
-      const pts = main === 'estel' ? 4 : 5, inner = main === 'estel' ? .28 : .45;
-      for (let i = 0; i < pts * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / pts, rr = i % 2 ? r * inner : r; cx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-    }
-    cx.closePath(); cx.fill(); cx.restore();
+    drawShape(cx, main, r, tint);
+    cx.restore();
   }
   function drawAurora(time) {
     cx.save(); cx.globalCompositeOperation = 'lighter';
@@ -244,7 +256,7 @@ function applyTexts() {
 }
 function show(view) {
   $$('.view').forEach(v => { v.hidden = v.id !== `v-${view}`; });
-  document.body.classList.forEach(c => { if (c.startsWith('v-')) document.body.classList.remove(c); });
+  [...document.body.classList].forEach(c => { if (c.startsWith('v-') || c === 'reading') document.body.classList.remove(c); });
   document.body.classList.add(`v-${view}`);
   scrollTo({ top: 0 });
 }
@@ -283,8 +295,9 @@ function renderChoices() {
   const sw = (name, sel) => COLORS.map(c => `<label class="swatch"><input type="radio" name="${name}" value="${c}" ${c === sel ? 'checked' : ''} aria-label="${c}"><span style="background:${c};color:${c}"></span></label>`).join('');
   $('#color-choices').innerHTML = sw('color', state.color);
   $('#wish-colors').innerHTML = sw('wcolor', state.wishColor);
-  $('#star-choices').innerHTML = Object.keys(STAR_ICONS).map(k => `<label class="choice"><input type="radio" name="star" value="${k}" ${k === state.star ? 'checked' : ''}>
-    <span class="thumb" aria-hidden="true">${STAR_ICONS[k]}</span>${t(`stars.${k}`)}</label>`).join('');
+  $('#star-choices').innerHTML = SHAPES.map(k => `<label class="choice"><input type="radio" name="star" value="${k}" ${k === state.star ? 'checked' : ''}>
+    <span class="thumb" aria-hidden="true"><canvas width="96" height="96" data-shape="${k}"></canvas></span>${t(`stars.${k}`)}</label>`).join('');
+  $$('#star-choices canvas').forEach(c => { const x = c.getContext('2d'); x.translate(48, 50); drawShape(x, c.dataset.shape, 20, state.color); });
 }
 
 // ── Portada ─────────────────────────────────────────────────────────────────────────────
@@ -306,7 +319,7 @@ function createView() {
 }
 $('#create-form').addEventListener('change', e => {
   if (e.target.name === 'design') state.design = e.target.value;
-  if (e.target.name === 'color') state.color = e.target.value;
+  if (e.target.name === 'color') { state.color = e.target.value; $$('#star-choices canvas').forEach(c => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 96, 96); x.translate(48, 50); drawShape(x, c.dataset.shape, 20, state.color); }); }
   if (e.target.name === 'star') state.star = e.target.value;
   sky.look(state.design, state.color, state.star);
 });
@@ -363,6 +376,7 @@ async function loadOwner(justCreated = false) {
 }
 function enableReading() {
   $('#tap-hint').hidden = false; $('#open-wishes').hidden = true; $('#music-btn').hidden = false;
+  document.body.classList.add('reading');
   sky.setTap(w => showWish(w));
 }
 $('#open-wishes').addEventListener('click', () => {
@@ -460,6 +474,9 @@ function paintSky(ctx, w, h, s) {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * .7, 0, 7); ctx.fill();
   }
 }
+function loadFonts() {
+  return Promise.all(['italic 400 80px "Instrument Serif"', '600 40px Sora', '700 40px Sora'].map(f => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready);
+}
 function wrap(ctx, text, x, y, maxW, lh) {
   const words = text.split(/\s+/); let line = '', lines = [];
   for (const w of words) { const test = line ? `${line} ${w}` : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
@@ -468,20 +485,19 @@ function wrap(ctx, text, x, y, maxW, lh) {
   return lines.length * lh;
 }
 async function storyImage() {
-  await document.fonts.ready;
+  await loadFonts();
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), s = state.sky;
   paintSky(ctx, W, H, s);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#F6C86B'; ctx.font = '800 150px Sora, system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.fillStyle = '#F6C86B'; ctx.font = 'italic 400 230px "Instrument Serif", Georgia, serif';
   ctx.fillText('2027', W / 2, 330);
-  ctx.fillStyle = '#fff'; ctx.font = '800 76px Sora, system-ui, sans-serif';
+  ctx.fillStyle = '#fff'; ctx.font = 'italic 400 96px "Instrument Serif", Georgia, serif';
   wrap(ctx, t('skyOf', { name: s.name }), W / 2, 450, 900, 86);
   // Estrella principal al centre
   const sx = W / 2, sy = 790, glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 260);
   glow.addColorStop(0, (s.color || '#F6C86B') + 'aa'); glow.addColorStop(1, (s.color || '#F6C86B') + '00');
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 260, 0, 7); ctx.fill();
-  ctx.fillStyle = '#FFF8E6'; ctx.font = '170px system-ui, sans-serif'; ctx.textBaseline = 'middle';
-  ctx.fillText(STAR_ICONS[s.main_star] || '★', sx, sy); ctx.textBaseline = 'alphabetic';
+  ctx.save(); ctx.translate(sx, sy); drawShape(ctx, s.main_star, 78, s.color || '#F6C86B'); ctx.restore();
   ctx.font = '600 44px Sora, system-ui, sans-serif'; ctx.fillStyle = '#F4F7FF';
   wrap(ctx, t('shareText'), W / 2, 1120, 880, 60);
   // QR i adreça
@@ -493,14 +509,15 @@ async function storyImage() {
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 async function wishImage(w) {
-  await document.fonts.ready;
+  await loadFonts();
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   paintSky(ctx, W, H, { ...state.sky, stars: [] });
   ctx.fillStyle = 'rgba(9,26,66,.78)'; roundRect(ctx, 80, 220, W - 160, 820, 48); ctx.fill();
-  ctx.textAlign = 'center'; ctx.fillStyle = '#F6C86B'; ctx.font = '800 64px Sora, system-ui, sans-serif'; ctx.fillText('✦ 2027 ✦', W / 2, 330);
-  ctx.fillStyle = '#fff'; ctx.font = '600 50px Sora, system-ui, sans-serif';
-  wrap(ctx, w.message, W / 2, 450, W - 280, 68);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#F6C86B'; ctx.font = 'italic 400 96px "Instrument Serif", Georgia, serif'; ctx.fillText('2027', W / 2, 345);
+  for (const dx of [-150, 150]) { ctx.save(); ctx.translate(W / 2 + dx, 312); drawShape(ctx, 'estel', 18, '#F6C86B'); ctx.restore(); }
+  ctx.fillStyle = '#fff'; ctx.font = 'italic 400 64px "Instrument Serif", Georgia, serif';
+  wrap(ctx, w.message, W / 2, 470, W - 280, 76);
   ctx.fillStyle = '#A7B6E8'; ctx.font = '600 38px Sora, system-ui, sans-serif';
   ctx.fillText(w.author ? t('from', { name: w.author }) : t('fromAnon'), W / 2, 990);
   ctx.fillStyle = '#F6C86B'; ctx.font = '700 36px Sora, system-ui, sans-serif'; ctx.fillText('aprencat.com/2027', W / 2, 1270);
