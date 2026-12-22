@@ -55,7 +55,8 @@ function create({ canvas, outline, shapes, reduce = false }) {
     card: { b: 1, y0: .1, main: .12 }
   };
   const stage = () => Math.min(W, H * .6 > 600 ? H * .6 : 600);
-  const fit = v => ({ ...v, y1: Math.max(v.y0 + .07, v.b - LAND * PHOTO * stage() / H - .03) });
+  VIEWS.write = { ...VIEWS.sheet };
+  const fit = v => ({ ...v, y1: v.y1 ?? Math.max(v.y0 + .07, v.b - LAND * PHOTO * stage() / H - .03) });
   let shown = false; let name = 'base', target = fit(VIEWS.base); const fr = { ...target };
 
   scene.add(new THREE.HemisphereLight('#DCE6FF', '#22335F', 1.1)); const sun = new THREE.DirectionalLight('#FFF1D6', 2.6); sun.position.set(-14, 16, 18); scene.add(sun);
@@ -189,7 +190,7 @@ function create({ canvas, outline, shapes, reduce = false }) {
   const setMain = (kind, color) => { if (main) drop(main); main = makeStar(kind, color); scene.add(main); still = false; };
   return {
     look(color, kind) { setMain(kind, color); },
-    view(v) { name = v; target = fit(VIEWS[v]); relax(wishes); still = false; if (reduce) Object.assign(fr, target); },
+    view(v, own) { name = v; if (own) Object.assign(VIEWS[v], own); target = fit(VIEWS[v]); relax(wishes); still = false; if (reduce) Object.assign(fr, target); },
     setWishes(list, fresh = 0) {
       wishes.forEach(s => drop(s.g)); opened = false; litCount = Infinity;
       wishes = list.map((s, i) => ({ ...s, src: s, g: makeStar(s.shape || shapes[i % shapes.length], s.color) }));
