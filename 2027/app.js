@@ -15,7 +15,7 @@ const CTA = {
   app: 'https://aprencat.com/app/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027'
 };
 // Els set cels de les parròquies (fotografies originals; crèdits a credits.html)
-const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', 'andorra-la-vella': 'Andorra la Vella', 'sant-julia': 'Sant Julià de Lòria' };
+const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', ordino: 'Ordino', 'la-massana': 'La Massana', 'andorra-la-vella': 'Andorra la Vella', 'sant-julia': 'Sant Julià de Lòria', 'escaldes-engordany': 'Escaldes-Engordany' };
 const photoUrl = k => (window.WISH_PHOTOS || {})[k] || `backgrounds/${k}/cel.webp`;
 const COLORS = ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4', '#F7A8D8'];
 // Les formes de les estrelles són a formes.js; aquí es dibuixen plegades, com d'origami.
