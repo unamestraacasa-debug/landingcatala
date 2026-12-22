@@ -19,7 +19,7 @@ const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', ordino: 'Ordino', 'la-m
 const photoUrl = k => (window.WISH_PHOTOS || {})[k] || `backgrounds/${k}/cel.webp`;
 const COLORS = ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4', '#F7A8D8'];
 // Les formes de les estrelles són a formes.js; aquí es dibuixen plegades, com d'origami.
-const { list: SPARKLE_LIST, outline } = window.W27Formes, Noms = window.W27Noms;
+const { list: SPARKLE_LIST, outline } = window.W27Formes, Noms = window.W27Noms, Ajuda = window.W27Ajuda;
 const SHAPES = ['brillant', 'estel', 'rosa', 'espurna', 'guspira']; // per a l'estrella principal
 function shade(hex, k) { // k > 0 aclareix, k < 0 enfosqueix
   const n = parseInt(hex.slice(1), 16), to = k > 0 ? 255 : 12, f = Math.abs(k);
@@ -44,8 +44,7 @@ const store = {
 };
 const T = window.WISH_I18N;
 const params = new URLSearchParams(location.search);
-let lang = params.get('lang') || store.get('w27lang', 'ca');
-if (!T[lang]) lang = 'ca';
+const lang = 'ca'; // la pàgina és només en català: d'això va la campanya
 const client = store.get('w27c', null) || (() => {
   const id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9-]/g, '');
   store.set('w27c', id); return id;
@@ -173,9 +172,6 @@ function applyTexts() {
   $$('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
   $$('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
   $$('[data-cta]').forEach(el => { el.href = CTA[el.dataset.cta]; });
-  const sel = $('#lang');
-  if (!sel.options.length) for (const k of Object.keys(T)) sel.add(new Option(T[k].langName, k));
-  sel.value = lang;
   renderChoices(); drawArticles();
   if (state.sky) renderSkyTexts();
 }
@@ -206,7 +202,6 @@ $$('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; });
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { m.hidden = true; }); });
-$('#lang').addEventListener('change', e => { lang = e.target.value; store.set('w27lang', lang); applyTexts(); startClock(); });
 $$('[data-cta]').forEach(el => el.addEventListener('click', () => track(el.dataset.cta === 'app' ? 'cta_app' : 'cta_test')));
 
 function fmtCount(ms) {
@@ -486,7 +481,7 @@ $('#wish-form').addEventListener('change', e => {
   if (e.target.name === 'wcolor') { state.wishColor = e.target.value; starIcons('#shape-choices', state.wishColor); mark(); }
   if (e.target.name === 'wshape') { state.wishShape = e.target.value; mark(); sky.sparkle(); }
 });
-$('#wish-form [name=message]').addEventListener('input', e => { $('#msg-count').textContent = `${e.target.value.length}/500`; });
+$('#wish-form [name=message]').addEventListener('input', e => { const n = e.target.value.length; $('#msg-count').textContent = n > 350 ? `${n}/500` : ''; });
 $('#wish-form [name=anon]').addEventListener('change', e => { const a = $('#wish-form [name=author]'); a.disabled = e.target.checked; });
 $('#wish-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -505,33 +500,31 @@ $('#wish-form').addEventListener('submit', async e => {
     sky.setMarker(null); sky.onStar(() => toast(t('secretStar')));
     const mine = { x: spot.x, y: spot.y, color: state.wishColor, shape: state.wishShape };
     state.sky.stars.push(mine); state.sky.count = r.count;
-    f.reset(); $('#msg-count').textContent = '0/500'; $('#ai-out').innerHTML = '';
+    f.reset(); $('#msg-count').textContent = ''; $('#ai-out').innerHTML = '';
     renderSent(); show('sent'); sky.addWish(mine); setTimeout(() => sky.fireworks(5), 1500);
   } catch (ex) { err.textContent = errText(ex); err.hidden = false; }
   btn.disabled = false; btn.textContent = t('send');
 });
 
-// ── Assistent de català ─────────────────────────────────────────────────────────────────
+// ── Ajuda per escriure (sense IA ni cap cost: ajuda.js) ─────────────────────────────────
+function aiOption(text, note) {
+  const el = document.createElement('div'), ta = $('#wish-form [name=message]'); el.className = 'ai__opt';
+  el.innerHTML = '<p></p><p class="tr"></p><button type="button" class="chip"></button>';
+  el.children[0].textContent = text; el.children[1].textContent = note || ''; el.children[2].textContent = t('aiUse');
+  el.children[2].addEventListener('click', () => { ta.value = text; ta.dispatchEvent(new Event('input')); state.usedAi = true; $('#m-ai').hidden = true; });
+  $('#ai-out').append(el);
+}
 $$('[data-ai]').forEach(b => b.addEventListener('click', async () => {
-  const action = b.dataset.ai, box = $('#ai-out'), ta = $('#wish-form [name=message]');
-  const text = action === 'inspire' ? '' : ta.value.trim();
-  if (action !== 'inspire' && text.length < 2) { toast(t('aiFirst')); ta.focus(); return; }
-  openModal('#m-ai'); box.innerHTML = `<p class="small">${t('aiWorking')}</p>`;
-  track('ai', { channel: action });
+  const action = b.dataset.ai, box = $('#ai-out'), text = $('#wish-form [name=message]').value.trim();
+  if (action === 'correct' && text.length < 2) { toast(t('aiFirst')); $('#wish-form [name=message]').focus(); return; }
+  track('ai', { channel: action }); $('#lt-note').hidden = action !== 'correct'; box.innerHTML = ''; openModal('#m-ai');
+  if (action === 'inspire') return Ajuda.inspire(3).forEach(d => aiOption(d));
+  box.innerHTML = `<p class="small">${t('aiWorking')}</p>`;
   try {
-    const r = await fetch(`${API}/functions/v1/wish-ai`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON }, body: JSON.stringify({ action, text, language: lang, client }) });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error && T.ca.errors[data.error] ? data.error : 'no_permes');
-    const opts = data.options || [{ text: data.text, translation: data.translation || data.note || '' }];
-    box.innerHTML = '';
-    for (const o of opts) {
-      const el = document.createElement('div'); el.className = 'ai__opt';
-      el.innerHTML = '<p lang="ca"></p><p class="tr"></p><button type="button" class="chip"></button>';
-      el.children[0].textContent = o.text; el.children[1].textContent = lang === 'ca' && action !== 'correct' ? '' : o.translation || ''; el.children[2].textContent = t('aiUse');
-      el.children[2].addEventListener('click', () => { ta.value = o.text; ta.dispatchEvent(new Event('input')); state.usedAi = true; box.innerHTML = ''; $('#m-ai').hidden = true; });
-      box.appendChild(el);
-    }
-  } catch (ex) { box.innerHTML = `<p class="error">${errText(ex)}</p>`; }
+    const r = await Ajuda.correct(text); box.innerHTML = '';
+    const note = [r.changes.length ? r.changes.slice(0, 6).map(([a, c]) => `«${a}» → «${c}»`).join('\n') : r.doubts.length ? '' : t('aiFine'), r.doubts.length ? t('aiDoubt', { n: r.doubts.map(d => `«${d}»`).join(', ') }) : ''].filter(Boolean).join('\n');
+    aiOption(r.text, note);
+  } catch (ex) { box.innerHTML = `<p class="error">${t(ex.message === 'massa_seguit' ? 'errors.massa_seguit' : 'aiFail')}</p>`; }
 }));
 
 // ── Música ambient (opcional, desactivada d'entrada): acords suaus fets amb el navegador ──

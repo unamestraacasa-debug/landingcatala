@@ -29,9 +29,6 @@
 
 <header class="top">
   <a class="brand" href="/2027/" aria-label="El meu 2027"><img src="/assets/acat-wordmark.png" alt="ACat" width="72" height="20"><span>AprènCat</span></a>
-  <label class="lang"><span class="sr" data-t="langName"></span>
-    <select id="lang" aria-label="Llengua"></select>
-  </label>
 </header>
 
 <main id="app">
@@ -139,11 +136,10 @@
       </fieldset>
       <label class="field"><span class="sr" data-t="yourWish"></span>
         <textarea name="message" maxlength="500" rows="3" required data-ph="wishPh"></textarea>
-        <span class="counter" id="msg-count">0/500</span>
+        <span class="counter" id="msg-count"></span>
       </label>
       <div class="ai__btns">
         <button type="button" class="chip" data-ai="inspire" data-t="aiInspire"></button>
-        <button type="button" class="chip" data-ai="write" data-t="aiWrite"></button>
         <button type="button" class="chip" data-ai="correct" data-t="aiCorrect"></button>
       </div>
       <div class="sign">
@@ -179,6 +175,7 @@
   <footer class="foot">
     <p data-t="footer"></p>
     <p><a href="https://app.aprencat.com/privacitat/ca/" data-t="privacy"></a> <a href="credits.html" data-t="credits"></a></p>
+    <p>Correccions amb <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a></p>
   </footer>
 </main>
 
@@ -201,6 +198,7 @@
   <div class="modal__card">
     <div class="ai__out" id="ai-out" aria-live="polite"></div>
     <p class="small" data-t="aiHint"></p>
+    <p class="small" id="lt-note" hidden>Corregit amb <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>, el motor del corrector de Softcatalà.</p>
     <button class="link" data-close data-t="close"></button>
   </div>
 </div>
@@ -226,6 +224,7 @@
 
 <script src="qrcode.js" defer></script>
 <script src="i18n.js" defer></script>
+<script src="ajuda.js" defer></script>
 <script src="noms.js" defer></script>
 <script src="formes.js" defer></script>
 <script src="escena3d.js" defer></script>

@@ -53,11 +53,6 @@ body.compact #bg { --b: 50; }
 .brand img { filter: brightness(0) invert(1); display: block; height: 20px; width: auto; }
 .brand { text-decoration: none; color: var(--snow); opacity: .9; }
 .brand span { display: block; margin-top: 5px; font-size: 12px; font-weight: 600; line-height: 1; }
-.lang select {
-  font: 600 13px Sora, sans-serif; color: var(--snow); background: rgba(255, 255, 255, .08);
-  border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px;
-}
-.lang option { color: #0E1B33; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 main { position: relative; z-index: 2; pointer-events: none; }
@@ -231,3 +226,5 @@ body.v-write .top { position: absolute; left: 0; right: 0; }
 .pair .btn { padding: 14px 8px; }
 #m-ai .ai__out { width: 100%; display: grid; gap: 8px; text-align: left; } #m-ai .ai__opt .tr:empty { display: none; }
 @media (max-height: 600px) { .sheet.one { gap: 9px; padding-top: 12px; } .sheet.one textarea { height: 60px; } .sheet.one .swatch span { width: 28px; height: 28px; } .sheet.one .btn { min-height: 46px; } }
+
+#m-ai .ai__opt p { white-space: pre-line; } #m-ai .small a { color: var(--gold); }
