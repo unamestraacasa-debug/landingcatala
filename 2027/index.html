@@ -60,6 +60,9 @@
       <label class="field"><span data-t="yourName"></span>
         <input name="name" maxlength="40" autocomplete="given-name" required data-ph="namePh">
       </label>
+      <fieldset class="field" id="article-box" hidden><legend>Com es dirà?</legend>
+        <div class="arts" id="article-choices"></div>
+      </fieldset>
       <fieldset class="field"><legend data-t="chooseSky"></legend>
         <div class="choices" id="design-choices"></div>
       </fieldset>
@@ -129,7 +132,7 @@
     <form id="wish-form" class="sheet" novalidate>
       <header class="sheet__head"><div><h1 id="pick-title"></h1></div><button type="button" class="x" id="write-close" data-label="close">×</button></header>
       <div class="step" id="step-1">
-        <p class="small" data-t="pickSpot"></p>
+        <p class="pick" data-t="pickSpot"></p>
         <fieldset class="field"><legend data-t="chooseShape"></legend>
           <div class="choices star-choices nine" id="shape-choices"></div>
         </fieldset>
@@ -226,6 +229,7 @@
 
 <script src="qrcode.js" defer></script>
 <script src="i18n.js" defer></script>
+<script src="noms.js" defer></script>
 <script src="formes.js" defer></script>
 <script src="escena3d.js" defer></script>
 <script src="app.js" defer></script>

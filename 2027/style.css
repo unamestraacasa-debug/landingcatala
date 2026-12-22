@@ -199,3 +199,13 @@ body.v-write .foot, body.v-create .foot { display: none; }
 .credits { max-width: 620px; margin: 0 auto; padding: 40px 20px 80px; line-height: 1.6; position: relative; z-index: 2; }
 .credits h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 44px; line-height: 1.05; margin: 0 0 18px; }
 .credits a { color: var(--gold); } .credits li { margin: 0 0 10px; } .credits ul { padding-left: 20px; }
+
+.arts { display: flex; flex-wrap: wrap; gap: 8px; }
+.art { position: relative; cursor: pointer; }
+.art input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.art span { display: block; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .07); font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1.15; }
+.art input:checked + span { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 2px rgba(246, 200, 107, .25); }
+.art input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.pick { margin: -8px 0 0; color: var(--gold); font-weight: 600; font-size: 15px; }
+#pick-title { text-wrap: balance; }

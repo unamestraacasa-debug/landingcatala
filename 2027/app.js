@@ -19,7 +19,7 @@ const PARISHES = { canillo: 'Canillo', encamp: 'Encamp', ordino: 'Ordino', 'la-m
 const photoUrl = k => (window.WISH_PHOTOS || {})[k] || `backgrounds/${k}/cel.webp`;
 const COLORS = ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4', '#F7A8D8'];
 // Les formes de les estrelles són a formes.js; aquí es dibuixen plegades, com d'origami.
-const { list: SPARKLE_LIST, outline } = window.W27Formes;
+const { list: SPARKLE_LIST, outline } = window.W27Formes, Noms = window.W27Noms;
 const SHAPES = ['brillant', 'estel', 'rosa', 'espurna', 'guspira']; // per a l'estrella principal
 function shade(hex, k) { // k > 0 aclareix, k < 0 enfosqueix
   const n = parseInt(hex.slice(1), 16), to = k > 0 ? 255 : 12, f = Math.abs(k);
@@ -73,8 +73,11 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const t = (k, vars = {}) => {
   let v = k.split('.').reduce((o, p) => o && o[p], T[lang]) ?? k.split('.').reduce((o, p) => o && o[p], T.ca) ?? k;
-  // Català: «de» s'apostrofa davant de vocal o h muda (el 2027 d'Irene, de part d'Àlex).
-  if (lang === 'ca' && vars.name && /^h?[aeiouàèéíòóúAEIOUÀÈÉÍÒÓÚ]/i.test(vars.name)) v = v.replace(/\b([Dd])e \{name\}/g, '$1’{name}');
+  // Català: els noms de persona porten article (el 2027 de la Irene, una estrella per al Jordi)
+  if (lang === 'ca' && vars.name) {
+    const art = vars.art ?? Noms.guess(vars.name);
+    v = v.replace(/\b([Dd])e \{name\}/g, (_, d) => d + Noms.of(vars.name, art).slice(1)).replace(/\bper a \{name\}/g, Noms.to(vars.name, art));
+  }
   for (const [a, b] of Object.entries(vars)) v = v.replaceAll(`{${a}}`, b);
   return v;
 };
@@ -134,8 +137,8 @@ const flatSky = cv => {
   const star = (s, r) => { const [x, y] = at(s); cx.save(); cx.translate(x, y); drawStar(cx, s.shape, r, s.color); cx.restore(); };
   function draw() {
     const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    cx.save(); cx.translate(W / 2, H * (area[0] + .03)); drawStar(cx, main, 34, tint); cx.restore();
-    list.forEach(s => star(s, 17)); if (mark) star(mark, 26);
+    cx.save(); cx.translate(W / 2, H * (area[0] + .03)); drawStar(cx, main, 22, tint); cx.restore();
+    list.forEach(s => star(s, 11)); if (mark) star(mark, 17);
   }
   addEventListener('resize', draw); cv.classList.add('on');
   return {
@@ -144,11 +147,11 @@ const flatSky = cv => {
     setMarker(m) { mark = m; draw(); }, sparkle() {}, fireworks() {}, dim() {}, full() {}, reveal(f) { f && f(); },
     snapshot(w, h, v, { stars = true } = {}) { // mateix dibuix, a la mida de la imatge
       const c = document.createElement('canvas'); c.width = w; c.height = h; if (!stars) return c; const x = c.getContext('2d'), k = w / 390;
-      x.save(); x.translate(w / 2, h * .285); drawStar(x, main, 34 * k, tint); x.restore();
-      list.forEach(s => { x.save(); x.translate(w * (.08 + s.x * .84), h * (.27 + s.y * .15)); drawStar(x, s.shape, 17 * k, s.color); x.restore(); }); return c;
+      x.save(); x.translate(w / 2, h * .285); drawStar(x, main, 22 * k, tint); x.restore();
+      list.forEach(s => { x.save(); x.translate(w * (.08 + s.x * .84), h * (.27 + s.y * .15)); drawStar(x, s.shape, 11 * k, s.color); x.restore(); }); return c;
     },
     hit(x, y) { const s = list.find(q => { const p = at(q); return Math.hypot(p[0] - x, p[1] - y) < 28; }); return s ? s.src : null; },
-    place(x, y) { const w = Math.min(W, 600), u = ((x - (W - w) / 2) / w - .08) / .84, v = (y / H - area[0]) / (area[1] - area[0]); return u < 0 || u > 1 || v < -.2 || v > 1.2 ? null : { x: u, y: Math.min(.98, Math.max(.02, v)) }; }
+    place(x, y) { const w = Math.min(W, 600), u = ((x - (W - w) / 2) / w - .08) / .84, v = (y / H - area[0]) / (area[1] - area[0]); return { x: Math.min(.98, Math.max(.02, u)), y: Math.min(.98, Math.max(.02, v)) }; }
   };
 };
 const sky = (() => {
@@ -175,7 +178,7 @@ function applyTexts() {
   const sel = $('#lang');
   if (!sel.options.length) for (const k of Object.keys(T)) sel.add(new Option(T[k].langName, k));
   sel.value = lang;
-  renderChoices();
+  renderChoices(); drawArticles();
   if (state.sky) renderSkyTexts();
 }
 let tour = 0; // a la portada, els set cels van passant
@@ -251,7 +254,20 @@ function createView() {
   show('create'); history.replaceState(null, '', `${BASE}#crear`);
   sky.setWishes([]); sky.setMarker(null); sky.onTap(null); sky.look(state.design, state.color, state.star);
 }
+// «El 2027 de la Irene»: proposem l'article i es pot canviar
+function drawArticles() {
+  const name = $('#create-form [name=name]').value.trim(), box = $('#article-box'); box.hidden = !name || lang !== 'ca';
+  const now = state.article ?? Noms.guess(name), seen = new Set();
+  $('#article-choices').innerHTML = '';
+  for (const art of ['la', 'el', '']) {
+    const text = `El 2027 ${Noms.of(name || '…', art)}`; if (seen.has(text)) continue; seen.add(text);
+    const l = document.createElement('label'); l.className = 'art'; l.innerHTML = `<input type="radio" name="article" value="${art}"><span></span>`;
+    l.firstChild.checked = art === now || text === `El 2027 ${Noms.of(name || '…', now)}`; l.lastChild.textContent = text; $('#article-choices').append(l);
+  }
+}
+$('#create-form [name=name]').addEventListener('input', () => { state.article = undefined; drawArticles(); });
 $('#create-form').addEventListener('change', e => {
+  if (e.target.name === 'article') state.article = e.target.value;
   if (e.target.name === 'design') state.design = e.target.value;
   if (e.target.name === 'color') { state.color = e.target.value; starIcons('#star-choices', state.color); }
   if (e.target.name === 'star') state.star = e.target.value;
@@ -265,7 +281,7 @@ $('#create-form').addEventListener('submit', async e => {
   if (!name) { err.textContent = t('errors.nom_buit'); err.hidden = false; f.name.focus(); return; }
   btn.disabled = true; btn.textContent = t('creating');
   try {
-    const r = await rpc('wish_create_sky', { p_campaign: CAMPAIGN, p_name: name, p_design: state.design, p_color: state.color, p_star: state.star, p_lang: lang, p_country: country, p_client: client, p_trap: f.website.value });
+    const r = await rpc('wish_create_sky', { p_campaign: CAMPAIGN, p_name: name, p_design: state.design, p_color: state.color, p_star: state.star, p_lang: lang, p_country: country, p_client: client, p_trap: f.website.value, p_article: state.article ?? Noms.guess(name) });
     const own = store.get('w27own', []).filter(o => o.id !== r.public_id);
     own.unshift({ id: r.public_id, token: r.owner_token, name }); store.set('w27own', own.slice(0, 5));
     state.publicId = r.public_id; state.token = r.owner_token;
@@ -281,9 +297,9 @@ const privateUrl = () => `${BASE}?c=${state.publicId}#k=${state.token}`;
 function countText(n) { return n === 0 ? t('starsZero') : n === 1 ? t('starsOne') : t('starsCount', { n }); }
 function renderSkyTexts() {
   const s = state.sky;
-  $('#owner-title').textContent = t('skyOf', { name: s.name });
+  $('#owner-title').textContent = t('skyOf', { name: s.name, art: s.article });
   $('#owner-count').textContent = countText(s.count);
-  $('#visitor-title').textContent = t('skyOf', { name: s.name }); $('#pick-title').textContent = t('pickTitle', { name: s.name });
+  $('#visitor-title').textContent = t('skyOf', { name: s.name, art: s.article }); $('#pick-title').textContent = t('pickTitle', { name: s.name, art: s.article });
   $('#visitor-count').textContent = countText(s.count);
 }
 function syncTime(s) {
@@ -319,10 +335,12 @@ $('#open-wishes').addEventListener('click', () => {
   state.revealed = true; track('unlock_view');
   sky.reveal(); enableReading();
 });
+// Si no sabem quin article porta la signatura, no l'inventem
+const signed = name => lang === 'ca' && !Noms.guess(name) ? name : t('from', { name });
 let currentWish = null;
 function showWish(w) {
   currentWish = w;
-  $('#wish-from').textContent = w.author ? t('from', { name: w.author }) : t('fromAnon');
+  $('#wish-from').textContent = w.author ? signed(w.author) : t('fromAnon');
   $('#wish-msg').textContent = w.message; const c = $('#wish-star'), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 240, 240); x.translate(120, 120); drawStar(x, w.shape || 'brillant', 88, w.color, 1);
   $('#wish-report').textContent = t('report'); $('#wish-report').disabled = false;
   $('#wish-next').hidden = state.sky.stars.length < 2;
@@ -413,7 +431,7 @@ async function storyImage() {
   drawLogo(ctx, X, 226, 44);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 32px ${SANS}`;
   ctx.fillText(s.unlocked ? t('opened') : t('leftShort', { t: leftWords() }), W - X, 260);
-  ctx.textAlign = 'left'; ctx.fillStyle = '#FFF3D0'; fitText(ctx, t('skyOf', { name: s.name }), X - 4, 420, W - X * 2, 168, 'italic 400');
+  ctx.textAlign = 'left'; ctx.fillStyle = '#FFF3D0'; fitText(ctx, t('skyOf', { name: s.name, art: s.article }), X - 4, 420, W - X * 2, 168, 'italic 400');
   ctx.fillStyle = '#fff'; fitText(ctx, s.count === 0 ? t('storyZero') : s.count === 1 ? t('storyOne') : t('storyMany', { n: s.count }), X, 1462, W - X * 2, 92, '400');
   ctx.fillStyle = '#F6C86B'; fitText(ctx, s.unlocked ? t('lateLeave') : t('storyOpen'), X, 1556, W - X * 2, 92, 'italic 400');
   ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 34px ${SANS}`; ctx.fillText(t('storyHere'), X, 1640);
@@ -428,7 +446,7 @@ async function wishImage(w) {
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; let size = 92, lines;
   do { size -= 4; ctx.font = `italic 400 ${size}px ${SERIF}`; lines = wrapLines(ctx, w.message, W - 200); } while (lines.length * size * 1.12 > 520 && size > 30);
   let y = 300 + (520 - lines.length * size * 1.12) / 2.6 + size * .8; for (const l of lines) { ctx.fillText(l, W / 2, y); y += size * 1.12; }
-  ctx.fillStyle = '#F6C86B'; ctx.font = `600 34px ${SANS}`; ctx.fillText(w.author ? t('from', { name: w.author }) : t('fromAnon'), W / 2, y + 10);
+  ctx.fillStyle = '#F6C86B'; ctx.font = `600 34px ${SANS}`; ctx.fillText(w.author ? signed(w.author) : t('fromAnon'), W / 2, y + 10);
   ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 28px ${SANS}`; ctx.fillText('aprencat.com/2027', W / 2, 1296);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }

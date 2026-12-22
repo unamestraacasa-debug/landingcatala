@@ -93,7 +93,7 @@ function create({ canvas, outline, shapes, reduce = false }) {
   const band = () => { const w = stage(); return [(W - w) / 2 + w * .075, (W + w) / 2 - w * .075]; };
   function spot(s, f) { // de 0..1 a píxels, sense tapar l'estrella principal
     const [x0, x1] = band(); let x = x0 + s.x * (x1 - x0), y = (f.y0 + s.y * (f.y1 - f.y0)) * H;
-    const dx = x - W / 2, dy = y - f.main * H, R = unit() * 56, d = Math.hypot(dx, dy);
+    const dx = x - W / 2, dy = y - f.main * H, R = unit() * 38, d = Math.hypot(dx, dy);
     if (d < R) { const a = d < 1 ? 1 : Math.atan2(dy, dx); x = W / 2 + Math.cos(a) * R; y = f.main * H + Math.abs(Math.sin(a) * R) * (dy < 0 ? -1 : 1); if (y < f.y0 * H * .85) { y = f.main * H; x = W / 2 + (dx < 0 ? -R : R); } }
     return [x, y];
   }
@@ -105,7 +105,7 @@ function create({ canvas, outline, shapes, reduce = false }) {
   const pxSize = (px, z, f) => px / H * 2 * (CAM_Z - z) * TAN;
   const tmp = new THREE.Vector3();
   const relax = (list) => { // separa les estrelles que quedarien l'una sobre l'altra
-    const f = target, pts = list.map(s => spot(s, f)), min = clamp(46 - list.length * .5, 20, 44) * unit(), [x0, x1] = band();
+    const f = target, pts = list.map(s => spot(s, f)), min = clamp(38 - list.length * .4, 16, 36) * unit(), [x0, x1] = band();
     for (let it = 0; it < 14; it++) for (let i = 0; i < pts.length; i++) for (let j = 0; j < i; j++) {
       const a = pts[i], b = pts[j]; let dx = a[0] - b[0], dy = a[1] - b[1], d = Math.hypot(dx, dy);
       if (d >= min) continue; if (d < .01) { dx = hash(i, j) - .5; dy = .5; d = Math.hypot(dx, dy); }
@@ -117,7 +117,7 @@ function create({ canvas, outline, shapes, reduce = false }) {
 
   // ── Animació ──────────────────────────────────────────────────────────────────────────
   let time = 0, last = 0, px = 0, py = 0, tx = 0, ty = 0, slow = 0, frames = 0, running = true, still = false;
-  const starPx = () => clamp(21 - wishes.length * .12, 10, 20) * unit();
+  const starPx = () => clamp(12 - wishes.length * .05, 7, 12) * unit();
   function placeStar(g, x, y, z, size, f, spin) {
     toWorld(x, y, z, f, g.position); g.scale.setScalar(pxSize(size, z, f));
     const m = g.userData.mesh; m.rotation.set(Math.sin(spin * .7 + 1) * .22, Math.sin(spin) * .62, Math.sin(spin * .43) * .1);
@@ -125,7 +125,7 @@ function create({ canvas, outline, shapes, reduce = false }) {
   function update(dt) {
     const f = fr;
     partU.r.value = ratio * unit();
-    if (main) { placeStar(main, W / 2, f.main * H, 2, 37 * unit() * (1 + Math.sin(time * 1.1) * .025), f, time * .55); main.userData.halo.material.opacity = .62 + Math.sin(time * 1.7) * .1; }
+    if (main) { placeStar(main, W / 2, f.main * H, 2, 23 * unit() * (1 + Math.sin(time * 1.1) * .025), f, time * .55); main.userData.halo.material.opacity = .62 + Math.sin(time * 1.7) * .1; }
     const s0 = starPx();
     wishes.forEach((s, i) => {
       const g = s.g; let [x, y] = spot({ x: s.u ?? s.x, y: s.v ?? s.y }, f), k = 1, a = 1; const z = 4 - hash(i, 31) * 7, spin = time * (.5 + hash(i, 32) * .4) + i * 1.9;
@@ -145,7 +145,7 @@ function create({ canvas, outline, shapes, reduce = false }) {
       placeStar(g, x, y + Math.sin(time * .7 + i) * 2.2 * unit(), z, s0 * k * (opened && lit ? 1.12 : 1), f, spin);
       g.userData.mat.opacity = a; g.userData.halo.material.opacity = a * (.36 + .16 * Math.sin(time * 1.3 + i * 2.1)) * (opened ? 1.35 : 1);
     });
-    if (marker) { const [x, y] = spot(marker, f); placeStar(marker.g, x, y, 5, 29 * unit() * (1 + Math.sin(time * 3) * .05), f, time * 1.1); marker.g.userData.halo.material.opacity = .75; }
+    if (marker) { const [x, y] = spot(marker, f); placeStar(marker.g, x, y, 5, 18 * unit() * (1 + Math.sin(time * 3) * .05), f, time * 1.1); marker.g.userData.halo.material.opacity = .75; }
     for (let i = 0; i < P; i++) { if (pl[i] <= 0) { if (pc[i * 4 + 3]) pc[i * 4 + 3] = 0; continue; } pl[i] -= pd[i] * dt; const q = i * 3, dr = Math.pow(.32, dt); pv[q] *= dr; pv[q + 1] = pv[q + 1] * dr - pg[i] * dt; pv[q + 2] *= dr; pp[q] += pv[q] * dt; pp[q + 1] += pv[q + 1] * dt; pp[q + 2] += pv[q + 2] * dt; pc[i * 4 + 3] = Math.max(0, pl[i]); }
     pGeo.attributes.position.needsUpdate = pGeo.attributes.c.needsUpdate = true;
   }
@@ -199,7 +199,7 @@ function create({ canvas, outline, shapes, reduce = false }) {
     setMarker(m) { if (marker) { drop(marker.g); marker = null; } if (m) { marker = { ...m, g: makeStar(m.shape, m.color) }; scene.add(marker.g); } still = false; },
     sparkle() { if (marker) burst(marker.g.position, [marker.color, '#FFFFFF'], 40, 1.8); },
     hit(x, y) { let best = -1, bd = (26 * unit()) ** 2; wishes.forEach((s, i) => { const p = project(s.g), d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = i; } }); if (best >= 0) wishes[best].pop = time || .001; return best >= 0 ? wishes[best].src : null; },
-    place(x, y) { const [x0, x1] = band(), f = target; const u = (x - x0) / (x1 - x0), w = (y / H - f.y0) / (f.y1 - f.y0); return u < -.06 || u > 1.06 || w < -.25 || w > 1.3 ? null : { x: clamp(u, .02, .98), y: clamp(w, .02, .98) }; },
+    place(x, y) { const [x0, x1] = band(), f = target; const u = (x - x0) / (x1 - x0), w = (y / H - f.y0) / (f.y1 - f.y0); return { x: clamp(u, .02, .98), y: clamp(w, .02, .98) }; },
     locate(i) { return wishes[i] ? project(wishes[i].g) : null; },
     fireworks(n = 6) { if (reduce) return; const pal = [['#F6C86B', '#FFF3D0'], ['#F28B6B', '#FFD9C9'], ['#A7B6E8', '#FFFFFF'], ['#7FE3C4', '#FFFFFF'], ['#F7A8D8', '#FFFFFF']]; for (let k = 0; k < n; k++) setTimeout(() => burst(toWorld(W * (.18 + Math.random() * .64), H * fr.y1 * (.3 + Math.random() * .6), -7, fr, new THREE.Vector3()), pal[k % pal.length], 110, 6 + Math.random() * 2.5), k * 420); },
     dim() { litCount = 0; opened = true; }, full() { litCount = Infinity; },
