@@ -77,6 +77,8 @@ window.W27Ajuda = (() => {
     // «Te» i «Se» al començament de frase són pronoms: «Et desitjo», «Es»
     text = text.replace(new RegExp(`((?:^|[.!?,;\\n]\\s*))(te)(?= (?!(?:la|les|el|els|en|ho|hi|n)(?![${W}]))\\p{Ll})`, 'giu'), (m, a, v) => a + put(v, 'et'));
     text = text.replace(/[¡¿]\s*/g, () => { changes.push(['¡ ¿', 'sense signe al començament']); return ''; });
+    // «T'estimo molt mama» → amb coma (i així el corrector no escriu «molta mama»)
+    text = text.replace(/(estim(?:o|em) (?:molt|moltíssim))(?= (?:mama|mare|papa|pare|iaia|àvia|avi|padrina|padrí|germana|germà|amiga|amic|filla|fill|amor|reina|rei|tieta|tiet|família)(?!\p{L}))/giu, m => { changes.push([m, m + ',']); return m + ','; });
     text = agree(text, changes);
     return { text, changes };
   }
