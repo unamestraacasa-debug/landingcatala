@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El meu 2027 · AprènCat</title>
+<meta name="description" content="Omple el teu cel d’estrelles amb els desitjos secrets de les persones que estimes. S’obren l’1 de gener de 2027 a les 00:00.">
+<link rel="canonical" href="https://aprencat.com/2027/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AprènCat">
+<meta property="og:title" content="El meu 2027 ✨ Deixa’m una estrella amb un desig secret">
+<meta property="og:description" content="Omple el meu cel de bons desitjos. Els llegiré l’1 de gener a les 00:00.">
+<meta property="og:url" content="https://aprencat.com/2027/">
+<meta property="og:image" content="https://aprencat.com/2027/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050F2B">
+<link rel="icon" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg class="peaks" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path class="p1" d="M0 190 L120 120 L210 170 L330 70 L430 150 L520 95 L640 180 L760 60 L880 150 L980 100 L1100 175 L1220 85 L1330 150 L1440 110 L1440 320 L0 320Z"/>
+  <path class="p1s" d="M330 70 L358 92 L348 88 L334 94 L324 92 L306 96 L296 98Z M760 60 L794 85 L782 81 L764 87 L754 88 L736 92 L726 94Z M1220 85 L1251 103 L1240 99 L1224 105 L1214 104 L1196 108 L1186 110Z"/>
+  <path class="p2" d="M0 250 L150 180 L260 230 L400 150 L540 235 L690 170 L820 240 L960 175 L1110 245 L1260 185 L1440 240 L1440 320 L0 320Z"/>
+  <path class="p3" d="M0 290 L200 255 L420 285 L640 250 L860 288 L1080 258 L1300 286 L1440 270 L1440 320 L0 320Z"/>
+</svg>
+
+<header class="top">
+  <a class="brand" href="/2027/" aria-label="El meu 2027"><img src="/assets/acat-wordmark.png" alt="AprènCat" width="72" height="20"></a>
+  <label class="lang"><span class="sr" data-t="langName"></span>
+    <select id="lang" aria-label="Llengua / Language"></select>
+  </label>
+</header>
+
+<main id="app">
+  <!-- Portada -->
+  <section id="v-home" class="view" hidden>
+    <h1 class="hero"><span data-t="title"></span></h1>
+    <p class="lead" data-t="lead"></p>
+    <a class="btn primary" href="#crear" data-go="create" data-t="create"></a>
+    <a class="link" id="my-sky-link" hidden data-t="mySky"></a>
+    <div class="count" aria-live="polite">
+      <p class="count__label" data-t="countdown"></p>
+      <p class="count__clock" id="home-clock"></p>
+    </div>
+    <p class="demo-hint" data-t="demoHint"></p>
+    <ol class="how">
+      <li data-t="how1"></li>
+      <li data-t="how2"></li>
+      <li data-t="how3"></li>
+    </ol>
+    <aside class="cta-band">
+      <p data-t="cta3"></p>
+      <a class="btn ghost" data-cta="test" data-t="ctaTest"></a>
+    </aside>
+  </section>
+
+  <!-- Crear el cel -->
+  <section id="v-create" class="view" hidden>
+    <form id="create-form" class="panel" novalidate>
+      <label class="field"><span data-t="yourName"></span>
+        <input name="name" maxlength="40" autocomplete="given-name" required data-ph="namePh">
+      </label>
+      <fieldset class="field"><legend data-t="chooseSky"></legend>
+        <div class="choices" id="design-choices"></div>
+      </fieldset>
+      <fieldset class="field"><legend data-t="chooseColor"></legend>
+        <div class="swatches" id="color-choices"></div>
+      </fieldset>
+      <fieldset class="field"><legend data-t="chooseStar"></legend>
+        <div class="choices star-choices" id="star-choices"></div>
+      </fieldset>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="error" role="alert" hidden></p>
+      <button class="btn primary" type="submit" data-t="createBtn"></button>
+    </form>
+  </section>
+
+  <!-- Cel de la propietària -->
+  <section id="v-owner" class="view" hidden>
+    <h1 class="sky-title" id="owner-title"></h1>
+    <p class="stars-n" id="owner-count"></p>
+    <p class="ready" id="owner-ready" hidden data-t="ready"></p>
+    <div class="count" id="owner-count-box">
+      <p class="count__label" data-t="countdown"></p>
+      <p class="count__clock" id="owner-clock"></p>
+      <p class="small" data-t="lockedOwner"></p>
+    </div>
+    <div id="owner-open" hidden>
+      <button class="btn primary big" id="open-wishes" data-t="openWishes"></button>
+      <p class="small" id="tap-hint" hidden data-t="tapStars"></p>
+      <button class="chip" id="music-btn" hidden aria-pressed="false"><span aria-hidden="true">♪</span> <span data-t="music"></span></button>
+    </div>
+    <div class="panel share">
+      <h2 data-t="shareTitle"></h2>
+      <p class="small" id="keep-sending" hidden data-t="keepSending"></p>
+      <div class="share__grid">
+        <a class="share__btn wa" id="sh-wa" target="_blank" rel="noopener" data-t="whatsapp"></a>
+        <a class="share__btn tg" id="sh-tg" target="_blank" rel="noopener" data-t="telegram"></a>
+        <button class="share__btn" id="sh-story" data-t="story"></button>
+        <button class="share__btn" id="sh-copy" data-t="copy"></button>
+        <button class="share__btn" id="sh-qr" data-t="qr"></button>
+        <button class="share__btn" id="sh-native" hidden data-t="more"></button>
+      </div>
+    </div>
+    <details class="panel private">
+      <summary data-t="privateTitle"></summary>
+      <p class="small" data-t="privateText"></p>
+      <button class="btn ghost" id="copy-private" data-t="copyPrivate"></button>
+    </details>
+    <aside class="cta-band">
+      <p data-t="cta1"></p>
+      <a class="btn ghost" data-cta="test" data-t="ctaTest"></a>
+    </aside>
+  </section>
+
+  <!-- Cel d'una altra persona -->
+  <section id="v-visitor" class="view" hidden>
+    <h1 class="sky-title" id="visitor-title"></h1>
+    <p class="lead" data-t="visitorLead"></p>
+    <p class="stars-n" id="visitor-count"></p>
+    <button class="btn primary big" id="leave-star" data-t="leaveStar"></button>
+    <a class="link" data-go="home" href="/2027/" data-t="createYours"></a>
+  </section>
+
+  <!-- Escriure un desig -->
+  <section id="v-write" class="view" hidden>
+    <form id="wish-form" class="panel" novalidate>
+      <p class="pick-hint" data-t="pickSpot"></p>
+      <label class="field"><span data-t="yourWish"></span>
+        <textarea name="message" maxlength="500" rows="4" required data-ph="wishPh"></textarea>
+        <span class="counter" id="msg-count">0/500</span>
+      </label>
+      <div class="ai">
+        <p class="ai__title" data-t="aiTitle"></p>
+        <div class="ai__btns">
+          <button type="button" class="chip" data-ai="write" data-t="aiWrite"></button>
+          <button type="button" class="chip" data-ai="correct" data-t="aiCorrect"></button>
+          <button type="button" class="chip" data-ai="inspire" data-t="aiInspire"></button>
+        </div>
+        <p class="small" data-t="aiHint"></p>
+        <div class="ai__out" id="ai-out" aria-live="polite"></div>
+      </div>
+      <label class="field"><span data-t="signAs"></span>
+        <input name="author" maxlength="40" autocomplete="given-name" data-ph="authorPh">
+      </label>
+      <label class="check"><input type="checkbox" name="anon"> <span data-t="anonymous"></span></label>
+      <fieldset class="field"><legend data-t="starColor"></legend>
+        <div class="swatches" id="wish-colors"></div>
+      </fieldset>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="error" role="alert" hidden></p>
+      <button class="btn primary" type="submit" data-t="send"></button>
+    </form>
+  </section>
+
+  <!-- Estrella enviada -->
+  <section id="v-sent" class="view" hidden>
+    <h1 class="sky-title" data-t="sentTitle"></h1>
+    <p class="lead" data-t="sentLead"></p>
+    <a class="btn primary big" href="/2027/" data-go="create" data-t="createYours"></a>
+    <aside class="cta-band">
+      <p data-t="cta2"></p>
+      <a class="btn ghost" data-cta="app" data-t="ctaApp"></a>
+    </aside>
+  </section>
+
+  <section id="v-notfound" class="view" hidden>
+    <h1 class="sky-title" data-t="notFound"></h1>
+    <a class="btn primary" href="/2027/" data-t="backHome"></a>
+  </section>
+
+  <footer class="foot">
+    <p data-t="footer"></p>
+    <a href="https://app.aprencat.com/privacitat/ca/" data-t="privacy"></a>
+  </footer>
+</main>
+
+<!-- Finestres -->
+<div class="modal" id="m-wish" hidden role="dialog" aria-modal="true" aria-labelledby="wish-from">
+  <div class="modal__card wish-card">
+    <p class="wish-card__from" id="wish-from"></p>
+    <p class="wish-card__msg" id="wish-msg" lang="ca"></p>
+    <div class="row">
+      <button class="btn ghost" id="wish-save" data-t="save"></button>
+      <button class="btn ghost" id="wish-share" data-t="shareWish"></button>
+    </div>
+    <button class="link small" id="wish-report" data-t="report"></button>
+    <button class="btn primary" data-close data-t="close"></button>
+  </div>
+</div>
+<div class="modal" id="m-demo" hidden role="dialog" aria-modal="true">
+  <div class="modal__card">
+    <p class="lock" aria-hidden="true">🔒</p>
+    <p data-t="demoFrom"></p>
+    <p class="small" data-t="demoLocked"></p>
+    <button class="btn primary" data-close data-t="close"></button>
+  </div>
+</div>
+<div class="modal" id="m-qr" hidden role="dialog" aria-modal="true">
+  <div class="modal__card">
+    <canvas id="qr-canvas" width="300" height="300"></canvas>
+    <p class="small" id="qr-url"></p>
+    <button class="btn primary" data-close data-t="close"></button>
+  </div>
+</div>
+<div class="modal" id="m-story" hidden role="dialog" aria-modal="true">
+  <div class="modal__card">
+    <img id="story-img" alt="" width="270" height="480">
+    <div class="row">
+      <a class="btn ghost" id="story-dl" download="el-meu-2027.png" data-t="save"></a>
+      <button class="btn ghost" id="story-share" hidden data-t="shareWish"></button>
+    </div>
+    <button class="btn primary" data-close data-t="close"></button>
+  </div>
+</div>
+<p class="toast" id="toast" role="status" hidden></p>
+
+<script src="qrcode.js" defer></script>
+<script src="i18n.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

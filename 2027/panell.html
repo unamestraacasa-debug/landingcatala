@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panell · El meu 2027</title>
+<style>
+  :root { --night: #050F2B; --navy: #0B2D6B; --gold: #F6C86B; --snow: #F4F7FF; --lav: #A7B6E8; --line: rgba(167, 182, 232, .22); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  td { white-space: nowrap; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: var(--night); color: var(--snow); }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.02em; }
+  h2 { font-size: 17px; margin: 30px 0 10px; }
+  .sub { color: var(--lav); margin: 0 0 22px; font-size: 14px; }
+  form { display: grid; gap: 10px; max-width: 340px; margin-top: 30px; }
+  input, button, select { font: inherit; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: #0E2252; color: var(--snow); }
+  button { background: var(--gold); color: #0B1A3E; font-weight: 700; border: 0; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--lav); border: 1px solid var(--line); }
+  .err { color: #FF9C8A; min-height: 1.4em; margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+  .kpi { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: rgba(14, 34, 82, .55); }
+  .kpi b { display: block; font-size: 26px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--lav); font-size: 13px; }
+  .kpi small { display: block; color: rgba(244, 247, 255, .55); font-size: 12px; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--lav); font-weight: 600; font-size: 13px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--gold); min-width: 2px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .note { color: rgba(244, 247, 255, .6); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>El meu 2027 · panell</h1>
+      <p class="sub">Dades agregades i anònimes. Només accessible amb el compte hola@aprencat.com.</p>
+    </div>
+    <div id="actions" hidden><button class="ghost" id="reload">Actualitza</button> <button class="ghost" id="logout">Tanca la sessió</button></div>
+  </div>
+
+  <form id="login" autocomplete="on">
+    <input type="email" name="email" value="hola@aprencat.com" autocomplete="username" required aria-label="Correu">
+    <input type="password" name="password" autocomplete="current-password" required placeholder="Contrasenya" aria-label="Contrasenya">
+    <button type="submit">Entra</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+
+  <section id="stats" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="two">
+      <div><h2>Comparticions per canal</h2><table id="channels"></table></div>
+      <div><h2>Idiomes</h2><table id="langs"></table></div>
+      <div><h2>Països</h2><table id="countries"></table></div>
+    </div>
+    <h2>Evolució diària</h2>
+    <table id="daily"></table>
+    <p class="note">Visitants únics = navegadors diferents (identificador anònim local). Coeficient viral estimat = persones que han creat el seu cel després d'haver deixat una estrella ÷ cels creats. Per sobre d'1, cada cel en genera més d'un de nou.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = LOCAL ? `http://${location.hostname}:8789` : 'https://notbhjukenkbafdwuvqn.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5vdGJoanVrZW5rYmFmZHd1dnFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4MTY1MzQsImV4cCI6MjA5ODM5MjUzNH0.KK4tVdbXoP86Zuf0GBXfTPE26qp4FgiLs-uu5UoWVCI';
+  const $ = s => document.querySelector(s);
+  const fmt = n => (n ?? 0).toLocaleString('ca');
+  const pct = (a, b) => b ? `${(100 * a / b).toFixed(1).replace('.', ',')} %` : '—';
+  let token = sessionStorage.getItem('w27admin');
+
+  $('#login').addEventListener('submit', async e => {
+    e.preventDefault(); $('#err').textContent = '';
+    const f = e.target;
+    try {
+      const r = await fetch(`${API}/auth/v1/token?grant_type=password`, {
+        method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: f.email.value.trim(), password: f.password.value })
+      });
+      const d = await r.json();
+      if (!r.ok || !d.access_token) throw new Error('Correu o contrasenya incorrectes.');
+      token = d.access_token; sessionStorage.setItem('w27admin', token); f.password.value = '';
+      load();
+    } catch (ex) { $('#err').textContent = ex.message; }
+  });
+  $('#logout').addEventListener('click', () => { sessionStorage.removeItem('w27admin'); token = null; show(false); });
+  $('#reload').addEventListener('click', () => load());
+
+  function show(on) { $('#login').hidden = on; $('#stats').hidden = !on; $('#actions').hidden = !on; }
+  const rows = (obj, total) => {
+    const list = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
+    if (!list.length) return '<tr><td>Encara no hi ha dades</td></tr>';
+    const max = list[0][1];
+    return list.map(([k, v]) => `<tr><td>${esc(k)}</td><td style="width:45%"><div class="bar" style="width:${100 * v / max}%"></div></td><td>${fmt(v)}</td><td>${pct(v, total)}</td></tr>`).join('');
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  async function load() {
+    if (!token) return show(false);
+    const r = await fetch(`${API}/rest/v1/rpc/wish_admin_stats`, {
+      method: 'POST', headers: { apikey: ANON, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_campaign: 'el-meu-2027' })
+    });
+    if (!r.ok) { sessionStorage.removeItem('w27admin'); token = null; show(false); $('#err').textContent = r.status === 401 ? 'La sessió ha caducat. Torna a entrar.' : 'Aquest compte no té accés al panell.'; return; }
+    const s = await r.json();
+    show(true);
+    const viral = s.skies ? (s.creators_after_star / s.skies) : 0;
+    const k = [
+      ['Cels creats', fmt(s.skies), `${fmt(s.creators)} persones`],
+      ['Estrelles enviades', fmt(s.stars), `${fmt(s.stars_hidden)} amagades`],
+      ['Visitants únics', fmt(s.visitors), `${fmt(s.sky_visitors)} han vist un cel`],
+      ['Visitant → creador', pct(s.creators, s.visitors), 'han creat el seu cel'],
+      ['Estrelles per cel', (s.avg_stars ?? 0).toFixed(1).replace('.', ','), 'mitjana'],
+      ['Coeficient viral', viral.toFixed(2).replace('.', ','), `${fmt(s.creators_after_star)} creats després de deixar-ne una`],
+      ['Enllaços compartits', fmt(s.shares), 'tots els canals'],
+      ['Ús de l\'assistent', fmt(s.ai_uses), `${fmt(s.stars_with_ai)} estrelles amb ajuda`],
+      ['Clics a l\'app', fmt(s.cta_app), 'AprènCat'],
+      ['Clics al test de nivell', fmt(s.cta_test), pct(s.cta_test, s.visitors) + ' dels visitants'],
+      ['Missatges denunciats', fmt(s.reports), 'amagats per la persona'],
+    ];
+    if (s.test_completed !== undefined) k.push(['Tests fets des del 2027', fmt(s.test_completed), 'conversió al test']);
+    $('#kpis').innerHTML = k.map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+    $('#channels').innerHTML = rows(s.shares_by_channel, s.shares);
+    $('#langs').innerHTML = rows(s.langs, s.visitors);
+    $('#countries').innerHTML = rows(s.countries, s.visitors);
+    const d = (s.daily || []).slice().reverse();
+    $('#daily').innerHTML = '<tr><th>Dia</th><th>Visitants</th><th>Cels</th><th>Estrelles</th><th>Comparticions</th><th>Clics AprènCat</th></tr>' +
+      (d.length ? d.map(x => `<tr><td>${esc(x.d)}</td><td>${fmt(x.visitors)}</td><td>${fmt(x.skies)}</td><td>${fmt(x.stars)}</td><td>${fmt(x.shares)}</td><td>${fmt(x.cta)}</td></tr>`).join('') : '<tr><td>Encara no hi ha dades</td></tr>');
+  }
+  load();
+})();
+</script>
+</body>
+</html>
