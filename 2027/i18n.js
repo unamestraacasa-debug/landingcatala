@@ -2,6 +2,9 @@
 // {n}, {name} i {date} es substitueixen al codi.
 window.WISH_I18N = {
   ca: {
+    aiFine: 'Cap error. Molt ben escrit!',
+    aiDoubt: 'No reconec {n}. Mira si està ben escrit en català.',
+    aiFail: 'Ara mateix el corrector no respon. Torna-ho a provar d’aquí a una estona.',
     storyHereFriend: 'Deixa-n’hi una aquí:',
     storyYou: 'I tu, què li desitges?',
     storyLeft: 'Hi he deixat una estrella.',
@@ -72,7 +75,7 @@ window.WISH_I18N = {
     visitorLead: 'Deixa-li una estrella amb un missatge secret. El llegirà l’1 de gener.',
     leaveStar: 'Deixa una estrella',
     yourWish: 'El teu desig',
-    wishPh: 'Escriu aquí el teu desig, en la llengua que vulguis',
+    wishPh: 'Escriu aquí el teu desig en català',
     signAs: 'Signa com a',
     authorPh: 'El teu nom',
     anonymous: 'Anònim',
@@ -80,11 +83,10 @@ window.WISH_I18N = {
     send: 'Envia l’estrella',
     sending: 'Enviant…',
     aiTitle: 'T’ajudo amb el català?',
-    aiWrite: 'Passa-ho al català',
-    aiCorrect: 'Corregeix',
+    aiCorrect: 'Corregeix el meu text',
     aiInspire: 'Inspira’m',
     aiUse: 'Fes-lo servir',
-    aiWorking: 'Pensant…',
+    aiWorking: 'Revisant el text…',
     aiHint: 'Revisa’l abans d’enviar-lo: el pots canviar.',
     sentTitle: 'Ja formes part del seu 2027!',
     sentLead: 'I tu? Quins desitjos t’esperen aquest any?',
