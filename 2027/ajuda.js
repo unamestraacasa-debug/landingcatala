@@ -10,8 +10,8 @@ window.W27Ajuda = (() => {
     'Que els teus somnis facin un pas endavant cada mes.', 'Que el 2027 et sorprengui, i sempre per bé.', 'Que tinguis la casa plena de gent que t’estima.',
     'Que cada muntanya que pugis tingui unes bones vistes.', 'Que aquest any siguis tan feliç com em fas sentir a mi.', 'Que el teu 2027 tingui més tardes tranquil·les i menys presses.',
     'Que la vida et torni totes les coses bones que fas.', 'Que trobis la pau en les coses petites.', 'Que aquest any ens veiem més i ens escrivim menys.',
-    'Que tinguis molts motius per brindar.', 'Que el 2027 t’obri les portes que fa temps que truques.', 'Que els dies difícils siguin pocs i curts.',
-    'Que riguis fins que et faci mal la panxa.', 'Que tinguis el coratge de començar allò que sempre deixes per demà.', 'Que aquest any aprenguis alguna cosa que et faci feliç.',
+    'Que tinguis molts motius per brindar.', 'Que el 2027 t’obri portes noves.', 'Que els dies difícils siguin pocs i curts.',
+    'Que riguis fins que et faci mal la panxa.', 'Que tinguis el coratge de començar allò que sempre deixes per a demà.', 'Que aquest any aprenguis alguna cosa que et faci feliç.',
     'Que el cafè sigui calent i els dilluns, suaus.', 'Que les bones persones et trobin sempre.', 'Que el 2027 sigui l’any de fer aquell viatge.',
     'Que mai no et falti una mà per agafar.', 'Que trobis aparcament a la primera durant tot l’any!', 'Que els Reis et portin tot el que has demanat, i alguna sorpresa.',
     'Que tinguis un any ple de música, amics i bon menjar.', 'Que cada final d’aquest any sigui un bon començament.', 'Que confiïs en tu tant com hi confio jo.',
@@ -31,6 +31,7 @@ window.W27Ajuda = (() => {
   const W = '\\p{L}·’\'-';
   const word = (a, b) => [new RegExp(`(?<![${W}])(?:${a})(?![${W}])`, 'giu'), b];
   const WORDS = [
+    ['todos tus', 'tots els teus'], ['todas tus', 'totes les teves'], ['tots tus', 'tots els teus'], ['totes tus', 'totes les teves'], ['tus sueños', 'els teus somnis'], ['tu familia', 'la teva família'],
     ['los reyes magos', 'els Reis Mags'], ['los reyes', 'els Reis'], ['(?:próspero|prospero) año nuevo', 'pròsper any nou'], ['feliz año nuevo', 'feliç any nou'], ['feliz año', 'feliç any nou'], ['feliz navidad', 'bon Nadal'], ['feliz', 'feliç'], ['felices fiestas', 'bones festes'], ['felices', 'feliços'], ['navidad', 'Nadal'],
     ['mucho', 'molt'], ['mucha', 'molta'], ['muchos', 'molts'], ['muchas', 'moltes'], ['muy', 'molt'], ['salud', 'salut'], ['año', 'any'], ['años', 'anys'], ['suerte', 'sort'], ['dinero', 'diners'], ['trabajo', 'feina'], ['felicidad', 'felicitat'], ['alegría', 'alegria'], ['sueños', 'somnis'], ['deseo', 'desitjo'], ['deseos', 'desitjos'], ['todo', 'tot'], ['todos', 'tots'], ['siempre', 'sempre'], ['bueno', 'bo'], ['pero', 'però'], ['con', 'amb'], ['familia', 'família'],
     ['traiga', 'porti'], ['traigan', 'portin'], ['traigui', 'porti'], ['cumplas', 'compleixis'], ['se cumplan', 'es compleixin'], ['tengas', 'tinguis'], ['seas', 'siguis'], ['disfrutar', 'gaudir'], ['disfrutis', 'gaudeixis'], ['disfrutes', 'gaudeixis'], ['disfruta', 'gaudeix'], ['disfruti', 'gaudeixi'], ['lograr', 'aconseguir'], ['logris', 'aconsegueixis'], ['entonces', 'llavors'], ['algo', 'alguna cosa'], ['desde', 'des de'], ['ademés', 'a més'], ['ilusió', 'il·lusió'], ['ilusión', 'il·lusió'], ['ilusions', 'il·lusions']
