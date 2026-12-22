@@ -46,6 +46,24 @@ window.W27Ajuda = (() => {
   const IRREG = { tens: 'tinguis', ets: 'siguis', vas: 'vagis', fas: 'facis', pots: 'puguis', vols: 'vulguis', saps: 'sàpigues', tenes: 'tinguis', tengues: 'tinguis', siguès: 'siguis', dius: 'diguis', veus: 'vegis', reps: 'rebis', vius: 'visquis', rius: 'riguis', compleixes: 'compleixis', gaudeixes: 'gaudeixis' };
   const VERBS = 'trob|pass|guany|arrib|estim|cant|ball|viatj|somi|somni|aconsegueix|cre|celebr|descans|esquí|esqui|jug|mir|don|port|ajud|disfrut|treball|cuid|començ|comenc|acab|realitz|record|alegr|sent|dorm|llegeix|segueix|continu|canvi|gast|estalvi|millor|recuper|envi|lluit|abraç|esper|encert|camin|puj|qued|deix|llev|compr';
   const MIG = '((?:(?:aquest|enguany|any|l[’\']any|nou|el|2027|sempre|mai|no|també|et|tot|cada|dia|en)\\s+){0,5})';
+  // Concordança: «molt felicitat» → «molta felicitat», «bon sort» → «bona sort»
+  const NOMS = [
+    'amor|èxit|ànim|temps|sol|humor|èxtasi|carinyo|afecte|riure',
+    'felicitat|salut|sort|feina|alegria|pau|llum|força|esperança|il·lusió|amistat|neu|música|paciència|energia|tranquil·litat|calma|prosperitat|estima|tendresa|companyia|màgia|motivació|creativitat|diversió|estabilitat|serenitat|confiança|valentia|festa|entrada|sortida',
+    'diners|somnis|petons|regals|viatges|èxits|moments|anys|dies|records|ànims|propòsits|somriures|projectes|desitjos|motius|plans|èxits|triomfs',
+    'rialles|abraçades|alegries|coses|felicitats|festes|estrelles|forces|il·lusions|aventures|sorpreses|gràcies|vacances|oportunitats|experiències|notícies|energies|ganes|bogeries|muntanyes|històries|nits'
+  ];
+  const FORMES = [['molt', 'molta', 'molts', 'moltes'], ['tant', 'tanta', 'tants', 'tantes'], ['poc', 'poca', 'pocs', 'poques'], ['bon', 'bona', 'bons', 'bones']];
+  const concorda = text => {
+    for (const f of FORMES) NOMS.forEach((noms, k) => { text = text.replace(new RegExp(`(?<![${W}])(${f.join('|')})(?= (?:${noms})(?![${W}]))`, 'giu'), m => (m.toLowerCase() === f[k] ? m : /^\p{Lu}/u.test(m) ? f[k][0].toUpperCase() + f[k].slice(1) : f[k])); });
+    return text;
+  };
+  // Quan canvia una d'aquestes paraules, s'explica amb el nom del costat
+  function agree(text, changes) {
+    const a = text.split(' '), b = concorda(text).split(' ');
+    b.forEach((w, i) => { if (w !== a[i]) changes.push([`${a[i]} ${a[i + 1] || ''}`.replace(/[.,!;]+$/, ''), `${w} ${b[i + 1] || ''}`.replace(/[.,!;]+$/, '')]); });
+    return b.join(' ');
+  }
   function local(text) {
     const changes = [];
     const put = (from, to) => { if (/^\p{Lu}/u.test(from) && !/^\p{Lu}/u.test(to)) to = to[0].toUpperCase() + to.slice(1); if (from !== to) changes.push([from, to]); return to; };
@@ -59,6 +77,7 @@ window.W27Ajuda = (() => {
     // «Te» i «Se» al començament de frase són pronoms: «Et desitjo», «Es»
     text = text.replace(new RegExp(`((?:^|[.!?,;\\n]\\s*))(te)(?= (?!(?:la|les|el|els|en|ho|hi|n)(?![${W}]))\\p{Ll})`, 'giu'), (m, a, v) => a + put(v, 'et'));
     text = text.replace(/[¡¿]\s*/g, () => { changes.push(['¡ ¿', 'sense signe al començament']); return ''; });
+    text = agree(text, changes);
     return { text, changes };
   }
 
