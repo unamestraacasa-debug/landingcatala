@@ -345,7 +345,7 @@ function showWish(w) {
   $('#wish-from').textContent = w.author ? signed(w.author) : t('fromAnon');
   $('#wish-msg').textContent = w.message; const c = $('#wish-star'), x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 240, 240); x.translate(120, 120); drawStar(x, w.shape || 'brillant', 88, w.color, 1);
   $('#wish-report').textContent = t('report'); $('#wish-report').disabled = false;
-  $('#wish-next').hidden = state.sky.stars.length < 2;
+  thanksOpen(false); $('#wish-thanks').hidden = !w.author; // si és anònim no sabem a qui agrair-ho
   openModal('#m-wish');
 }
 $('#wish-next').addEventListener('click', () => { const l = state.sky.stars; showWish(l[(l.findIndex(w => w.id === currentWish.id) + 1) % l.length]); });
@@ -361,12 +361,28 @@ $('#wish-save').addEventListener('click', async () => {
   const blob = await wishImage(currentWish);
   downloadBlob(blob, 'desig-2027.png');
 });
-$('#wish-share').addEventListener('click', async () => {
-  const blob = await wishImage(currentWish);
-  const file = new File([blob], 'desig-2027.png', { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: `✨ ${BASE}` }).catch(() => {});
-  else downloadBlob(blob, 'desig-2027.png');
-});
+// Donar les gràcies: text preparat o escrit per ella. Els desitjos no es comparteixen: són personals.
+let ownThanks = '';
+function thanksMode(own) {
+  $('#thanks-ready').setAttribute('aria-pressed', !own); $('#thanks-own').setAttribute('aria-pressed', own);
+  $('#thanks-text').value = own ? ownThanks : t('thanksText', { name: currentWish.author });
+  if (own) $('#thanks-text').focus();
+  thanksLink();
+}
+function thanksLink() {
+  const v = $('#thanks-text').value.trim(), a = $('#thanks-wa');
+  if (v) a.href = `https://wa.me/?text=${encodeURIComponent(v)}`; else a.removeAttribute('href');
+  a.setAttribute('aria-disabled', !v);
+}
+function thanksOpen(on) {
+  $('#thanks-box').hidden = !on; $('#wish-star').classList.toggle('mini', on); $('#wish-row').hidden = on; $('#wish-report').hidden = on;
+  $('#wish-next').hidden = on || state.sky.stars.length < 2;
+}
+$('#wish-thanks').addEventListener('click', () => { ownThanks = ''; thanksOpen(true); thanksMode(false); });
+$('#thanks-ready').addEventListener('click', () => thanksMode(false));
+$('#thanks-own').addEventListener('click', () => thanksMode(true));
+$('#thanks-back').addEventListener('click', () => thanksOpen(false));
+$('#thanks-text').addEventListener('input', () => { if ($('#thanks-own').getAttribute('aria-pressed') === 'true') ownThanks = $('#thanks-text').value; thanksLink(); });
 
 function setupShare() {
   const text = `${t('shareText')} ${skyUrl()}`;
@@ -437,7 +453,7 @@ async function storyImage(friend = false) {
   const W = 1080, H = 1920, X = 96, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), s = state.sky, B = .7;
   await drawPhoto(ctx, W, H, s.design, B); ctx.drawImage(sky.snapshot(W, H, 'story'), 0, 0);
-  drawLogo(ctx, X, 214, 44); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = `600 26px ${SANS}`; ctx.fillText('AprènCat', X, 296);
+  drawLogo(ctx, X, 214, 44); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = `600 31.7px ${SANS}`; ctx.fillText('AprènCat', X, 298);
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(244,247,255,.85)'; ctx.font = `600 32px ${SANS}`;
   ctx.fillText(s.unlocked ? t('opened') : t('leftShort', { t: leftWords() }), W - X, 248);
   ctx.textAlign = 'left'; ctx.fillStyle = '#FFF3D0'; fitText(ctx, t('skyOf', { name: s.name, art: s.article }), X - 4, 450, W - X * 2, 168, 'italic 400');

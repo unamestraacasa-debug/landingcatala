@@ -185,9 +185,18 @@
     <canvas id="wish-star" width="240" height="240" aria-hidden="true"></canvas>
     <p class="wish-card__msg" id="wish-msg" lang="ca"></p>
     <p class="wish-card__from" id="wish-from"></p>
-    <div class="row">
+    <div class="row" id="wish-row">
+      <button class="btn ghost" id="wish-thanks" data-t="thanks"></button>
       <button class="btn ghost" id="wish-save" data-t="save"></button>
-      <button class="btn ghost" id="wish-share" data-t="shareWish"></button>
+    </div>
+    <div class="thanks" id="thanks-box" hidden>
+      <div class="row">
+        <button class="chip" id="thanks-ready" aria-pressed="true" data-t="thanksReady"></button>
+        <button class="chip" id="thanks-own" aria-pressed="false" data-t="thanksOwn"></button>
+      </div>
+      <textarea id="thanks-text" maxlength="400" rows="3" lang="ca" data-label="thanks" data-ph="thanksPh"></textarea>
+      <a class="btn primary" id="thanks-wa" target="_blank" rel="noopener" data-t="thanksSend"></a>
+      <button class="link" id="thanks-back" data-t="thanksBack"></button>
     </div>
     <button class="btn primary" id="wish-next" data-t="nextWish"></button>
     <button class="link" data-close data-t="close"></button>

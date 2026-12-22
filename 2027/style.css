@@ -228,3 +228,9 @@ body.v-write .top { position: absolute; left: 0; right: 0; }
 @media (max-height: 600px) { .sheet.one { gap: 9px; padding-top: 12px; } .sheet.one textarea { height: 60px; } .sheet.one .swatch span { width: 28px; height: 28px; } .sheet.one .btn { min-height: 46px; } }
 
 #m-ai .ai__opt p { white-space: pre-line; } #m-ai .small a { color: var(--gold); }
+
+.thanks { display: grid; gap: 12px; width: 100%; justify-items: center; }
+.thanks textarea { width: 100%; min-height: 0; height: 104px; resize: none; text-align: left; }
+.btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+#wish-row { flex-wrap: nowrap; width: 100%; } #wish-row .btn { padding: 12px 10px; font-size: 13.5px; white-space: nowrap; flex: 0 1 auto; }
+#wish-star.mini { width: 64px; height: 64px; }
