@@ -44,8 +44,7 @@ const store = {
 };
 const T = window.WISH_I18N;
 const params = new URLSearchParams(location.search);
-let lang = params.get('lang') || store.get('w27lang', 'ca');
-if (!T[lang]) lang = 'ca';
+const lang = 'ca'; // la pàgina és només en català: d'això va la campanya
 const client = store.get('w27c', null) || (() => {
   const id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9-]/g, '');
   store.set('w27c', id); return id;
@@ -173,9 +172,6 @@ function applyTexts() {
   $$('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
   $$('[data-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.label)));
   $$('[data-cta]').forEach(el => { el.href = CTA[el.dataset.cta]; });
-  const sel = $('#lang');
-  if (!sel.options.length) for (const k of Object.keys(T)) sel.add(new Option(T[k].langName, k));
-  sel.value = lang;
   renderChoices(); drawArticles();
   if (state.sky) renderSkyTexts();
 }
@@ -206,7 +202,6 @@ $$('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; });
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { m.hidden = true; }); });
-$('#lang').addEventListener('change', e => { lang = e.target.value; store.set('w27lang', lang); applyTexts(); startClock(); });
 $$('[data-cta]').forEach(el => el.addEventListener('click', () => track(el.dataset.cta === 'app' ? 'cta_app' : 'cta_test')));
 
 function fmtCount(ms) {
@@ -486,7 +481,7 @@ $('#wish-form').addEventListener('change', e => {
   if (e.target.name === 'wcolor') { state.wishColor = e.target.value; starIcons('#shape-choices', state.wishColor); mark(); }
   if (e.target.name === 'wshape') { state.wishShape = e.target.value; mark(); sky.sparkle(); }
 });
-$('#wish-form [name=message]').addEventListener('input', e => { $('#msg-count').textContent = `${e.target.value.length}/500`; });
+$('#wish-form [name=message]').addEventListener('input', e => { const n = e.target.value.length; $('#msg-count').textContent = n > 350 ? `${n}/500` : ''; });
 $('#wish-form [name=anon]').addEventListener('change', e => { const a = $('#wish-form [name=author]'); a.disabled = e.target.checked; });
 $('#wish-form').addEventListener('submit', async e => {
   e.preventDefault();
@@ -505,7 +500,7 @@ $('#wish-form').addEventListener('submit', async e => {
     sky.setMarker(null); sky.onStar(() => toast(t('secretStar')));
     const mine = { x: spot.x, y: spot.y, color: state.wishColor, shape: state.wishShape };
     state.sky.stars.push(mine); state.sky.count = r.count;
-    f.reset(); $('#msg-count').textContent = '0/500'; $('#ai-out').innerHTML = '';
+    f.reset(); $('#msg-count').textContent = ''; $('#ai-out').innerHTML = '';
     renderSent(); show('sent'); sky.addWish(mine); setTimeout(() => sky.fireworks(5), 1500);
   } catch (ex) { err.textContent = errText(ex); err.hidden = false; }
   btn.disabled = false; btn.textContent = t('send');
