@@ -22,34 +22,50 @@ const DESIGNS = {
   alba: ['#0B1C47', '#4A3E85', '#E9876A']
 };
 const COLORS = ['#F6C86B', '#FFFFFF', '#F28B6B', '#A7B6E8', '#7FE3C4', '#F7A8D8'];
-const SHAPES = ['estrella', 'estel', 'cor', 'flor', 'cometa'];
-// Dibuixa l'estrella principal centrada a (0,0). Res de cercles grans ni llunes: halo suau i forma d'estrella.
-function drawShape(ctx, kind, r, tint) {
+// Estrelles de puntes fines amb els costats corbats cap endins (cap cercle ni lluna).
+// Cada forma: llista de raigs [angle en graus, llargada relativa] i gruix del centre (k).
+const RAYS8 = (diag, hor = 1) => [[-90, 1], [-45, diag], [0, hor], [45, diag], [90, 1], [135, diag], [180, hor], [225, diag]];
+const X4 = [[-135, 1], [-45, 1], [45, 1], [135, 1]];
+// v: radi de la vall entre raigs (gruix del centre) · c: com de corbats cap endins són els costats.
+const SPARKLES = {
+  brillant: { rays: RAYS8(.82), v: .09, c: .12 },
+  fina: { rays: RAYS8(.46), v: .07, c: .1 },
+  rosa: { rays: RAYS8(.58), v: .15, c: .14 },
+  creu: { rays: X4, v: .2, c: .22 },
+  estel8: { rays: RAYS8(.86), v: .13, c: .12 },
+  espurna: { rays: X4, smooth: .12 },
+  guspira: { rays: [[-90, 1], [-54, .6], [-18, .95], [18, .55], [54, .9], [90, .62], [126, .92], [162, .58], [198, .97], [234, .6]], v: .13, c: .12 },
+  estel: { rays: [[-90, 1], [0, .72], [90, 1], [180, .72]], v: .1, c: .32 },
+  compas: { rays: RAYS8(.44, .84), v: .17, c: .16 }
+};
+const SPARKLE_LIST = Object.keys(SPARKLES);
+// Formes que es poden triar com a estrella principal.
+const SHAPES = ['brillant', 'estel', 'rosa', 'espurna', 'guspira'];
+function sparklePath(ctx, kind, r) {
+  const sp = SPARKLES[kind] || SPARKLES.brillant, n = sp.rays.length, rad = d => d * Math.PI / 180;
+  const pt = (ang, len) => [Math.cos(rad(ang)) * r * len, Math.sin(rad(ang)) * r * len];
+  // Corba de A a B enfonsada cap al centre (c = 0, recta).
+  const seg = (A, B) => { const m = [(A[0] + B[0]) / 2 * (1 - sp.c), (A[1] + B[1]) / 2 * (1 - sp.c)]; ctx.quadraticCurveTo(m[0], m[1], B[0], B[1]); };
+  ctx.beginPath();
+  sp.rays.forEach(([ang, len], i) => {
+    const [ang2, len2] = sp.rays[(i + 1) % n];
+    const mid = (ang + (i + 1 === n ? ang2 + 360 : ang2)) / 2;
+    const tip = pt(ang, len), valley = pt(mid, sp.v || 0), next = pt(ang2, len2);
+    if (i === 0) ctx.moveTo(tip[0], tip[1]);
+    if (sp.smooth) { const k = pt(mid, sp.smooth); ctx.quadraticCurveTo(k[0], k[1], next[0], next[1]); } // costats corbats d'una punta a l'altra
+    else { seg(tip, valley); seg(valley, next); }
+  });
+  ctx.closePath();
+}
+// Estrella amb llum suau: forma de color i centre clar.
+function drawSparkle(ctx, kind, r, color, glow = 1) {
   ctx.save();
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.4);
-  g.addColorStop(0, tint + '66'); g.addColorStop(.45, tint + '22'); g.addColorStop(1, tint + '00');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, 7); ctx.fill();
-  // raigs fins
-  ctx.strokeStyle = tint + '99'; ctx.lineWidth = Math.max(1, r * .05); ctx.lineCap = 'round';
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15); ctx.lineTo(Math.cos(a) * r * 2.1, Math.sin(a) * r * 2.1); ctx.stroke(); }
-  const star = (pts, inner, rr = r) => { ctx.beginPath(); for (let i = 0; i < pts * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / pts, q = i % 2 ? rr * inner : rr; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); ctx.fill(); };
-  ctx.fillStyle = '#FFF8E6';
-  if (kind === 'cor') {
-    ctx.beginPath(); ctx.moveTo(0, r * .9); ctx.bezierCurveTo(-r * 1.6, -r * .2, -r * .7, -r * 1.3, 0, -r * .45); ctx.bezierCurveTo(r * .7, -r * 1.3, r * 1.6, -r * .2, 0, r * .9); ctx.fill();
-  } else if (kind === 'flor') {
-    ctx.beginPath(); for (let i = 0; i < 6; i++) { ctx.moveTo(0, 0); ctx.ellipse(Math.cos(i * 1.047) * r * .55, Math.sin(i * 1.047) * r * .55, r * .42, r * .26, i * 1.047, 0, 7); } ctx.fill();
-    ctx.fillStyle = tint; star(5, .5, r * .3);
-  } else if (kind === 'cometa') {
-    const tg = ctx.createLinearGradient(0, 0, -r * 4.6, r * 2.2); tg.addColorStop(0, '#FFF8E6cc'); tg.addColorStop(1, '#FFF8E600');
-    ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(r * .1, -r * .35); ctx.lineTo(-r * 4.6, r * 2.2); ctx.lineTo(r * .35, r * .1); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#FFF8E6'; star(4, .3, r * .85);
-  } else if (kind === 'estel') {
-    star(4, .28);
-  } else {
-    star(5, .45);
-  }
+  if (glow) { ctx.shadowColor = color; ctx.shadowBlur = r * .9 * glow; }
+  ctx.fillStyle = color; sparklePath(ctx, kind, r); ctx.fill();
+  ctx.shadowBlur = 0; ctx.fillStyle = '#FFFBEF'; sparklePath(ctx, kind, r * .5); ctx.fill();
   ctx.restore();
 }
+function drawShape(ctx, kind, r, tint) { drawSparkle(ctx, SPARKLES[kind] ? kind : 'brillant', r * 1.5, tint, 1.4); }
 
 // ── Estat ───────────────────────────────────────────────────────────────────────────────
 const store = {
@@ -75,7 +91,7 @@ const country = (() => {
 })();
 let serverOffset = 0;
 let unlockAt = FALLBACK_UNLOCK;
-const state = { sky: null, publicId: params.get('c'), token: null, design: 'nit', color: COLORS[0], star: 'estrella', wishColor: COLORS[0], spot: null, openedAt: Date.now(), usedAi: false, revealed: false };
+const state = { sky: null, publicId: params.get('c'), token: null, design: 'nit', color: COLORS[0], star: 'brillant', wishColor: COLORS[0], spot: null, openedAt: Date.now(), usedAi: false, revealed: false };
 const hashToken = new URLSearchParams(location.hash.slice(1)).get('k');
 if (hashToken) state.token = hashToken;
 if (!state.token && state.publicId) {
@@ -120,26 +136,22 @@ const errText = e => t(`errors.${e.message}`) || t('errors.no_permes');
 const sky = (() => {
   const cv = $('#sky'), cx = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, dpr = 1, bg = [], wishes = [], parts = [], snow = [], design = 'nit', tint = COLORS[0], main = 'estrella';
+  let W = 0, H = 0, dpr = 1, bg = [], wishes = [], parts = [], snow = [], design = 'nit', tint = COLORS[0], main = 'brillant';
   let marker = null, onTap = null, demo = false, glowAll = 1, lightIdx = Infinity;
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(W * H / 5200);
-    bg = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * .8, r: Math.random() * 1.2 + .25, p: Math.random() * 6.3, s: .5 + Math.random() * 1.5, gold: Math.random() < .12 }));
+    bg = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * .8, r: Math.random() * 1.2 + .25, p: Math.random() * 6.3, s: .5 + Math.random() * 1.5, gold: Math.random() < .12, sp: Math.random() < .04 ? SPARKLE_LIST[Math.floor(Math.random() * SPARKLE_LIST.length)] : null }));
     snow = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .6, v: .3 + Math.random() * .7, d: Math.random() * 6 }));
   }
   // Zona del cel on viuen les estrelles dels desitjos (a sobre de les muntanyes).
   const area = () => ({ x0: W * .06, x1: W * .94, y0: H * .1, y1: H * .62 });
   const pos = s => { const a = area(); return { x: a.x0 + s.x * (a.x1 - a.x0), y: a.y0 + s.y * (a.y1 - a.y0) }; };
-  function drawStar(x, y, r, color, alpha) {
-    cx.save(); cx.globalAlpha = alpha;
-    const g = cx.createRadialGradient(x, y, 0, x, y, r * 4);
-    g.addColorStop(0, color); g.addColorStop(.25, color + '88'); g.addColorStop(1, color + '00');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 4, 0, 7); cx.fill();
-    cx.fillStyle = '#fff'; cx.beginPath();
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .35 : r * 1.6; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-    cx.closePath(); cx.fill(); cx.restore();
+  function drawStar(x, y, r, color, alpha, i = 0) {
+    cx.save(); cx.globalAlpha = alpha; cx.translate(x, y);
+    drawSparkle(cx, SPARKLE_LIST[i % SPARKLE_LIST.length], r * 2.6, color, 1);
+    cx.restore();
   }
   function drawMain(time) {
     const x = W / 2, y = H * .13, r = Math.min(W, 520) * .055, pulse = reduce ? 1 : 1 + Math.sin(time / 900) * .06;
@@ -169,7 +181,9 @@ const sky = (() => {
     if (design === 'aurora') drawAurora(time);
     for (const s of bg) {
       const a = reduce ? .7 : .35 + .65 * (.5 + .5 * Math.sin(time / 1000 * s.s + s.p));
-      cx.globalAlpha = a; cx.fillStyle = s.gold ? '#F6C86B' : '#fff'; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill();
+      cx.globalAlpha = a; cx.fillStyle = s.gold ? '#F6C86B' : '#fff';
+      if (s.sp) { cx.save(); cx.translate(s.x, s.y); sparklePath(cx, s.sp, 2.5 + s.r * 1.6); cx.fill(); cx.restore(); }
+      else { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill(); }
     }
     cx.globalAlpha = 1;
     if (design === 'neu' && !reduce) {
@@ -180,7 +194,7 @@ const sky = (() => {
     wishes.forEach((s, i) => {
       const p = pos(s), lit = i < lightIdx;
       const tw = reduce ? 1 : .8 + .2 * Math.sin(time / 700 + i * 1.7);
-      drawStar(p.x, p.y, lit && glowAll > 1 ? 4.2 : 3, s.color || tint, (lit ? 1 : .35) * tw);
+      drawStar(p.x, p.y, lit && glowAll > 1 ? 6.6 : 5.6, s.color || tint, (lit ? 1 : .35) * tw, i);
     });
     if (marker) {
       const p = pos(marker), r = 10 + (reduce ? 0 : Math.sin(time / 300) * 3);
@@ -302,7 +316,7 @@ function renderChoices() {
 
 // ── Portada ─────────────────────────────────────────────────────────────────────────────
 function home() {
-  show('home'); sky.look('nit', COLORS[0], 'estrella'); sky.demoStars(); sky.full();
+  show('home'); sky.look('nit', COLORS[0], 'brillant'); sky.demoStars(); sky.full();
   sky.setTap(() => openModal('#m-demo'));
   const own = store.get('w27own', []);
   const link = $('#my-sky-link');
@@ -467,12 +481,11 @@ function paintSky(ctx, w, h, s) {
     ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
   }
   // Estrelles dels desitjos
-  for (const st of s.stars || []) {
-    const x = w * (.06 + st.x * .88), y = h * (.1 + st.y * .5), r = w * .009;
-    const rg = ctx.createRadialGradient(x, y, 0, x, y, r * 5); rg.addColorStop(0, st.color); rg.addColorStop(1, st.color + '00');
-    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r * 5, 0, 7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * .7, 0, 7); ctx.fill();
-  }
+  (s.stars || []).forEach((st, i) => {
+    ctx.save(); ctx.translate(w * (.06 + st.x * .88), h * (.1 + st.y * .5));
+    drawSparkle(ctx, SPARKLE_LIST[i % SPARKLE_LIST.length], w * .022, st.color, 1);
+    ctx.restore();
+  });
 }
 function loadFonts() {
   return Promise.all(['italic 400 80px "Instrument Serif"', '600 40px Sora', '700 40px Sora'].map(f => document.fonts.load(f).catch(() => {}))).then(() => document.fonts.ready);
@@ -612,7 +625,7 @@ $('#music-btn').addEventListener('click', e => {
   play();
 });
 
-function notFound() { show('notfound'); sky.look('nit', COLORS[0], 'estrella'); sky.setWishes([]); }
+function notFound() { show('notfound'); sky.look('nit', COLORS[0], 'brillant'); sky.setWishes([]); }
 
 // ── Inici ───────────────────────────────────────────────────────────────────────────────
 applyTexts();
