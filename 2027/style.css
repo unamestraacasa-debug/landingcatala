@@ -148,8 +148,6 @@ input::placeholder, textarea::placeholder { color: rgba(244, 247, 255, .45); }
 .share__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .share__btn.wide { grid-column: 1 / -1; }
 .share__btn { min-height: 48px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .07); color: var(--snow); font: 600 14px Sora, sans-serif; display: grid; place-items: center; text-decoration: none; cursor: pointer; padding: 8px; text-align: center; }
-.private summary { cursor: pointer; font-weight: 700; }
-.private[open] { gap: 12px; }
 
 .ai { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: rgba(246, 200, 107, .07); border: 1px solid rgba(246, 200, 107, .22); }
 .ai__title { margin: 0; font-weight: 700; color: var(--gold); font-size: 14.5px; }
@@ -253,3 +251,9 @@ body.v-write .top, body.v-create .top { position: absolute; left: 0; right: 0; }
 .mine a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(12, 32, 80, .78); color: var(--snow); text-decoration: none; text-align: left; }
 .mine b { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 21px; line-height: 1.1; overflow-wrap: anywhere; } .mine span { color: var(--gold); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .mine a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.panel.private { gap: 12px; border-color: rgba(246, 200, 107, .45); } .panel.private p { margin: 0; } .panel.private .btn { width: 100%; }
+.mine-box { width: 100%; display: grid; gap: 10px; margin-top: 6px; } .mine-box h2 { margin: 0; font: 600 14px Sora, sans-serif; color: var(--lav); } .mine-box .small { margin: 0; }
+.step { margin: 0; display: flex; align-items: center; gap: 10px; font: 700 18px/1.2 Sora, sans-serif; text-align: left; } .panel .step { font: 700 18px/1.2 Sora, sans-serif; }
+.step i { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #0B1A3E; font-style: normal; font-size: 15px; }
+.panel.private p { font-size: 15.5px; line-height: 1.45; } .panel.private .warn { color: var(--gold); font-weight: 600; }
+.key-ok { padding: 12px 14px; border-radius: 14px; background: rgba(127, 227, 196, .16); font-weight: 600; }

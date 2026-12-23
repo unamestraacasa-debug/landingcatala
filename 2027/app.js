@@ -254,13 +254,13 @@ function home() {
 }
 // Tots els cels creats en aquest mòbil, amb les estrelles que té cadascun
 async function mySkies(own) {
-  const box = $('#my-skies'); box.innerHTML = '';
+  const list = $('#my-skies'), box = $('#mine-box'); list.innerHTML = '';
   const row = o => {
     const a = document.createElement('a'), b = document.createElement('b'), n = document.createElement('span');
-    a.href = `${BASE}?c=${o.id}#k=${o.token}`; b.textContent = t('skyOf', { name: o.name }); a.append(b, n); box.append(a);
+    a.href = `${BASE}?c=${o.id}#k=${o.token}`; b.textContent = t('skyOf', { name: o.name }); a.append(b, n); list.append(a);
     rpc('wish_owner_sky', { p_public_id: o.id, p_token: o.token }).then(s => {
       b.textContent = t('skyOf', { name: s.name, art: s.article }); n.textContent = countText(s.count);
-    }).catch(e => { if (e.message === 'acces_denegat') { a.remove(); box.hidden = !box.children.length; } });
+    }).catch(e => { if (e.message === 'acces_denegat') { a.remove(); box.hidden = !list.children.length; } });
   };
   own.forEach(row); box.hidden = false;
 }
@@ -340,7 +340,7 @@ async function loadOwner(justCreated = false) {
   $('#owner-ready').hidden = s.count > 0 || s.unlocked;
   $('#owner-count-box').hidden = s.unlocked;
   $('#owner-open').hidden = !s.unlocked;
-  $('#keep-sending').hidden = !s.unlocked;
+  $('#keep-sending').hidden = !s.unlocked; $('#share-title').hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
   setupShare();
   if (s.unlocked) {
     sky.dim();
@@ -430,7 +430,7 @@ function setupShare() {
 $('#sh-wa').addEventListener('click', () => track('share', { channel: 'whatsapp' }));
 $('#sh-tg').addEventListener('click', () => track('share', { channel: 'telegram' }));
 $('#sh-copy').addEventListener('click', async () => { await copy(`${t('shareText')} ${skyUrl()}`); toast(t('copied')); track('copy'); });
-$('#copy-private').addEventListener('click', async () => { await copy(privateUrl()); toast(t('copied')); });
+$('#copy-private').addEventListener('click', async () => { await copy(privateUrl()); $('#key-ok').hidden = false; });
 $('#sh-native').addEventListener('click', () => { navigator.share({ title: t('title'), text: t('shareText'), url: skyUrl() }).then(() => track('share', { channel: 'native' })).catch(() => {}); });
 $('#sh-qr').addEventListener('click', () => {
   drawQr($('#qr-canvas'), skyUrl(), 300); $('#qr-url').textContent = skyUrl().replace(/^https?:\/\//, '');
