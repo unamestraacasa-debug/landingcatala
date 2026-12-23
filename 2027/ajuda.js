@@ -120,5 +120,19 @@ window.W27Ajuda = (() => {
     const again = local(text); text = again.text; changes.push(...again.changes);
     return { text, changes: changes.filter(([a, b], i) => a !== b && changes.findIndex(c => c[0] === a && c[1] === b) === i), doubts: [...doubts].filter(d => text.includes(d)) };
   }
-  return { inspire, correct, local, count: DESITJOS.length };
+  // Traducció al català amb MyMemory (gratuït, API pública, sense compte). Màxim 500 bytes per petició.
+  async function translate(text, from) {
+    text = text.replace(/\s+/g, ' ').trim();
+    if (new TextEncoder().encode(text).length > 490) throw new Error('trLong');
+    let r; try { r = await (await fetch(`https://api.mymemory.translated.net/get?langpair=${from}|ca&q=${encodeURIComponent(text)}`)).json(); } catch { throw new Error('trFail'); }
+    const raw = r && r.responseData && r.responseData.translatedText || '';
+    if (/MYMEMORY WARNING|QUERY LENGTH/i.test(raw) || Number(r.responseStatus) === 429) throw new Error('trLimit');
+    if (/DISTINCT LANGUAGES/i.test(raw)) throw new Error('trSame');
+    if (Number(r.responseStatus) !== 200 || !raw) throw new Error('trFail');
+    const box = document.createElement('textarea'); box.innerHTML = raw; // entitats HTML → text, sense executar res
+    const out = box.value.replace(/'/g, '’').trim(), flat = s => s.toLowerCase().replace(/[^\p{L}]/gu, '');
+    if (flat(out) === flat(text)) throw new Error('trSame');
+    return out;
+  }
+  return { inspire, correct, translate, local, count: DESITJOS.length };
 })();
