@@ -29,6 +29,7 @@
 
 <header class="top">
   <a class="brand" href="/2027/" aria-label="El meu 2027"><img src="/assets/acat-wordmark.png" alt="ACat" width="72" height="20"><span>AprènCat</span></a>
+  <button class="sound" id="music-btn" aria-pressed="false" data-label="music"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><g class="sound__on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.8a7.5 7.5 0 0 1 0 10.4"/></g><g class="sound__off"><path d="M16 10l4.5 4.5M20.5 10L16 14.500"/></g></svg></button>
 </header>
 
 <main id="app">
@@ -52,27 +53,26 @@
 
   <!-- Crear la nit -->
   <section id="v-create" class="view" hidden>
-    <form id="create-form" class="sheet" novalidate>
-      <header class="sheet__head"><div><h1 data-t="createTitle"></h1><p data-t="createLead"></p></div><a class="x" href="/2027/" data-label="close">×</a></header>
-      <label class="field"><span data-t="yourName"></span>
+    <p class="live" id="live-name" aria-live="polite"></p>
+    <form id="create-form" class="sheet one" novalidate>
+      <header class="sheet__head"><div><h1 data-t="createTitle"></h1></div><a class="x" href="/2027/" data-label="close">×</a></header>
+      <label class="field"><span class="sr" data-t="yourName"></span>
         <input name="name" maxlength="40" autocomplete="given-name" required data-ph="namePh">
       </label>
-      <fieldset class="field" id="article-box" hidden><legend>Com es dirà?</legend>
+      <fieldset class="field" id="article-box" hidden><legend class="sr">Com es dirà?</legend>
         <div class="arts" id="article-choices"></div>
       </fieldset>
-      <fieldset class="field"><legend data-t="chooseSky"></legend>
+      <fieldset class="field"><legend><span data-t="chooseSky"></span> <b id="design-name"></b></legend>
         <div class="choices" id="design-choices"></div>
       </fieldset>
       <fieldset class="field"><legend data-t="chooseStar"></legend>
         <div class="choices star-choices" id="star-choices"></div>
-        <div class="swatches" id="color-choices"></div>
       </fieldset>
+      <div class="swatches" id="color-choices"></div>
       <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="sheet__foot">
-        <p class="error" role="alert" hidden></p>
-        <button class="btn primary big" type="submit" data-t="createBtn"></button>
-        <p class="small" data-t="freeNote"></p>
-      </div>
+      <p class="error" role="alert" hidden></p>
+      <button class="btn primary big" type="submit" data-t="createBtn"></button>
+      <p class="small free" data-t="freeNote"></p>
     </form>
   </section>
 
@@ -88,7 +88,6 @@
     <div id="owner-open" hidden>
       <button class="btn primary big" id="open-wishes" data-t="openWishes"></button>
       <p class="lead" id="tap-hint" hidden data-t="tapStars"></p>
-      <button class="chip" id="music-btn" hidden aria-pressed="false"><span aria-hidden="true">♪</span> <span data-t="music"></span></button>
     </div>
     <div class="share">
       <p class="small" id="keep-sending" hidden data-t="keepSending"></p>
@@ -237,6 +236,7 @@
 <script src="noms.js" defer></script>
 <script src="formes.js" defer></script>
 <script src="escena3d.js" defer></script>
+<script src="musica.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
