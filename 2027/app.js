@@ -249,9 +249,20 @@ function home() {
   const all = Object.keys(PARISHES); let i = 0; if (!reduce) tour = setInterval(() => { if (!document.hidden) setPhoto(all[++i % all.length]); }, 6000);
   sky.onStar(() => toast(t('demoLocked')));
   const own = store.get('w27own', []);
-  const link = $('#my-sky-link');
-  if (own.length) { link.hidden = false; link.href = `${BASE}?c=${own[0].id}#k=${own[0].token}`; }
+  if (own.length) mySkies(own);
   track('visit');
+}
+// Tots els cels creats en aquest mòbil, amb les estrelles que té cadascun
+async function mySkies(own) {
+  const box = $('#my-skies'); box.innerHTML = '';
+  const row = o => {
+    const a = document.createElement('a'), b = document.createElement('b'), n = document.createElement('span');
+    a.href = `${BASE}?c=${o.id}#k=${o.token}`; b.textContent = t('skyOf', { name: o.name }); a.append(b, n); box.append(a);
+    rpc('wish_owner_sky', { p_public_id: o.id, p_token: o.token }).then(s => {
+      b.textContent = t('skyOf', { name: s.name, art: s.article }); n.textContent = countText(s.count);
+    }).catch(e => { if (e.message === 'acces_denegat') { a.remove(); box.hidden = !box.children.length; } });
+  };
+  own.forEach(row); box.hidden = false;
 }
 $$('[data-go="create"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); createView(); }));
 
@@ -292,7 +303,7 @@ $('#create-form').addEventListener('submit', async e => {
   try {
     const r = await rpc('wish_create_sky', { p_campaign: CAMPAIGN, p_name: name, p_design: state.design, p_color: state.color, p_star: state.star, p_lang: lang, p_country: country, p_client: client, p_trap: f.website.value, p_article: state.article ?? Noms.guess(name) });
     const own = store.get('w27own', []).filter(o => o.id !== r.public_id);
-    own.unshift({ id: r.public_id, token: r.owner_token, name }); store.set('w27own', own.slice(0, 5));
+    own.unshift({ id: r.public_id, token: r.owner_token, name }); store.set('w27own', own.slice(0, 12));
     state.publicId = r.public_id; state.token = r.owner_token;
     history.replaceState(null, '', `${BASE}?c=${r.public_id}#k=${r.owner_token}`);
     await loadOwner(true); sky.fireworks(5);
@@ -337,6 +348,24 @@ async function loadOwner(justCreated = false) {
   }
   startClock();
 }
+// Les estrelles noves surten soles: es mira cada 30 segons i en tornar a la pàgina
+let checking = false;
+async function refreshOwner() {
+  if (checking || document.hidden || $('#v-owner').hidden || !state.sky || !state.token || state.sky.unlocked) return;
+  checking = true;
+  try {
+    const s = await rpc('wish_owner_sky', { p_public_id: state.publicId, p_token: state.token });
+    if ($('#v-owner').hidden) return;
+    if (s.unlocked) return loadOwner();
+    const fresh = s.count - state.sky.count; if (!fresh) return;
+    state.sky = s; syncTime(s); renderSkyTexts(); $('#owner-ready').hidden = s.count > 0;
+    sky.setWishes(s.stars, Math.max(0, Math.min(8, fresh)));
+    const seen = store.get('w27seen', {}); seen[state.publicId] = s.count; store.set('w27seen', seen);
+    if (fresh > 0) { const m = fresh === 1 ? t('newStar') : t('newStars', { n: fresh }); $('#owner-new').hidden = false; $('#owner-new').textContent = m; toast(m); Musica.star(); }
+  } catch { /* sense connexió: ja ho tornarà a provar */ } finally { checking = false; }
+}
+setInterval(refreshOwner, 30000);
+document.addEventListener('visibilitychange', refreshOwner); addEventListener('pageshow', refreshOwner); addEventListener('focus', refreshOwner);
 function enableReading() {
   $('#tap-hint').hidden = false; $('#open-wishes').hidden = true;
   sky.onStar(w => showWish(w));
