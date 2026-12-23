@@ -567,11 +567,24 @@ function aiOption(text, note) {
   el.children[2].addEventListener('click', () => { ta.value = text; ta.dispatchEvent(new Event('input')); state.usedAi = true; $('#m-ai').hidden = true; });
   $('#ai-out').append(el);
 }
+// Primer es tria l'idioma: la traducció surt millor i ningú envia el text sense saber-ho
+function askLanguage(text) {
+  const box = $('#ai-out'), h = document.createElement('p'), row = document.createElement('div');
+  h.className = 'wish-title'; h.textContent = t('trWhich'); row.className = 'langs'; box.append(h, row);
+  for (const [code, name] of [['es', 'Castellà'], ['fr', 'Francès'], ['en', 'Anglès'], ['pt', 'Portuguès'], ['Autodetect', 'Un altre']]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = name; row.append(b);
+    b.addEventListener('click', async () => {
+      box.innerHTML = `<p class="small">${t('trWorking')}</p>`;
+      try { const out = await Ajuda.translate(text, code); box.innerHTML = ''; aiOption(out, text); $('#ai-hint').hidden = false; }
+      catch (ex) { box.innerHTML = ''; const p = document.createElement('p'); p.className = 'error'; p.textContent = t(/^tr/.test(ex.message) ? ex.message : 'trFail'); box.append(p); }
+    });
+  }
+}
 $$('[data-ai]').forEach(b => b.addEventListener('click', async () => {
   const action = b.dataset.ai, box = $('#ai-out'), text = $('#wish-form [name=message]').value.trim();
-  if (action === 'correct' && text.length < 2) { toast(t('aiFirst')); $('#wish-form [name=message]').focus(); return; }
-  track('ai', { channel: action }); $('#lt-note').hidden = action !== 'correct'; box.innerHTML = ''; openModal('#m-ai');
-  if (action === 'inspire') return Ajuda.inspire(3).forEach(d => aiOption(d));
+  if (text.length < 2) { toast(t('aiFirst')); $('#wish-form [name=message]').focus(); return; }
+  track('ai', { channel: action }); $('#lt-note').hidden = action !== 'correct'; $('#mm-note').hidden = action !== 'translate'; $('#ai-hint').hidden = action === 'translate'; box.innerHTML = ''; openModal('#m-ai');
+  if (action === 'translate') return askLanguage(text);
   box.innerHTML = `<p class="small">${t('aiWorking')}</p>`;
   try {
     const r = await Ajuda.correct(text); box.innerHTML = '';

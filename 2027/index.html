@@ -136,12 +136,12 @@
       <fieldset class="field"><legend class="sr" data-t="starColor"></legend>
         <div class="swatches" id="wish-colors"></div>
       </fieldset>
-      <label class="field"><span class="sr" data-t="yourWish"></span>
+      <label class="field wishbox"><span class="wish-title" data-t="writeCat"></span>
         <textarea name="message" maxlength="500" rows="3" required data-ph="wishPh"></textarea>
         <span class="counter" id="msg-count"></span>
       </label>
       <div class="ai__btns">
-        <button type="button" class="chip" data-ai="inspire" data-t="aiInspire"></button>
+        <button type="button" class="chip" data-ai="translate" data-t="aiTranslate"></button>
         <button type="button" class="chip" data-ai="correct" data-t="aiCorrect"></button>
       </div>
       <div class="sign">
@@ -177,7 +177,7 @@
   <footer class="foot">
     <p data-t="footer"></p>
     <p><a href="https://app.aprencat.com/privacitat/ca/" data-t="privacy"></a> <a href="credits.html" data-t="credits"></a></p>
-    <p>Correccions amb <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a></p>
+    <p>Correccions amb <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a> i traduccions amb <a href="https://mymemory.translated.net" target="_blank" rel="noopener">MyMemory</a></p>
   </footer>
 </main>
 
@@ -208,8 +208,9 @@
 <div class="modal" id="m-ai" hidden role="dialog" aria-modal="true">
   <div class="modal__card">
     <div class="ai__out" id="ai-out" aria-live="polite"></div>
-    <p class="small" data-t="aiHint"></p>
+    <p class="small" id="ai-hint" data-t="aiHint"></p>
     <p class="small" id="lt-note" hidden>Corregit amb <a href="https://languagetool.org" target="_blank" rel="noopener">LanguageTool</a>, el motor del corrector de Softcatalà.</p>
+    <p class="small" id="mm-note" hidden>Traduït amb <a href="https://mymemory.translated.net" target="_blank" rel="noopener">MyMemory</a>. Només hi enviem el text si tries un idioma, i el poden guardar: no hi posis cognoms, telèfons ni adreces.</p>
     <button class="link" data-close data-t="close"></button>
   </div>
 </div>

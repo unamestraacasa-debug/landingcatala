@@ -257,3 +257,12 @@ body.v-write .top, body.v-create .top { position: absolute; left: 0; right: 0; }
 .step i { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #0B1A3E; font-style: normal; font-size: 15px; }
 .panel.private p { font-size: 15.5px; line-height: 1.45; } .panel.private .warn { color: var(--gold); font-weight: 600; }
 .key-ok { padding: 12px 14px; border-radius: 14px; background: rgba(127, 227, 196, .16); font-weight: 600; }
+
+/* El més important en deixar una estrella: escriure en català */
+.sheet.one .field.wishbox { gap: 5px; } .sheet.one .field > .wish-title { margin: 0; font: italic 400 25px/1.1 var(--serif); color: var(--gold); letter-spacing: .005em; }
+.sheet.one #pick-title { font-size: clamp(23px, 6.6vw, 28px); } #v-write .pick { color: var(--ink-soft); font-weight: 400; }
+#v-write textarea { border-color: rgba(246, 200, 107, .55); height: 70px; }
+@media (max-height: 600px) { .sheet.one .field > .wish-title { font-size: 21px; } #v-write textarea { height: 56px; } }
+#m-ai .wish-title { margin: 0 0 4px; font: italic 400 27px/1.1 var(--serif); color: var(--gold); text-align: center; }
+.langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .langs .btn { min-height: 50px; padding: 10px; } .langs .btn:last-child { grid-column: 1 / -1; }
+.sheet.one .ai__btns .chip { padding: 9px 4px; }
