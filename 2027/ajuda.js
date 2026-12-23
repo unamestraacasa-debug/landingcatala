@@ -1,31 +1,9 @@
 /* Ajuda per escriure el desig, sense cap cost i sense IA.
-   · inspire(n): n desitjos escrits i revisats per AprènCat.
+   · translate(text, idioma): MyMemory, gratuït. Només quan la persona tria un idioma.
    · correct(text): regles pròpies + LanguageTool (el motor del corrector de Softcatalà), que és gratuït.
      El text només s'envia a LanguageTool quan la persona toca «Corregeix». Condicions: https://dev.languagetool.org/public-http-api
      (enllaç visible a languagetool.org i com a màxim 20 consultes per minut i persona). */
 window.W27Ajuda = (() => {
-  const DESITJOS = [
-    'Que el 2027 et porti moltes rialles i abraçades.', 'Que aquest any trobis temps per a tot el que t’agrada.', 'Que cada dia del 2027 brilli com una estrella.',
-    'Salut, feina i molta neu!', 'Que tinguis un any ple de llum i de bones notícies.', 'Que no et faltin mai les ganes de somriure.',
-    'Que els teus somnis facin un pas endavant cada mes.', 'Que el 2027 et sorprengui, i sempre per bé.', 'Que tinguis la casa plena de gent que t’estima.',
-    'Que cada muntanya que pugis tingui unes bones vistes.', 'Que aquest any siguis tan feliç com em fas sentir a mi.', 'Que el teu 2027 tingui més tardes tranquil·les i menys presses.',
-    'Que la vida et torni totes les coses bones que fas.', 'Que trobis la pau en les coses petites.', 'Que aquest any ens veiem més i ens escrivim menys.',
-    'Que tinguis molts motius per brindar.', 'Que el 2027 t’obri portes noves.', 'Que els dies difícils siguin pocs i curts.',
-    'Que riguis fins que et faci mal la panxa.', 'Que tinguis el coratge de començar allò que sempre deixes per a demà.', 'Que aquest any aprenguis alguna cosa que et faci feliç.',
-    'Que el cafè sigui calent i els dilluns, suaus.', 'Que les bones persones et trobin sempre.', 'Que el 2027 sigui l’any de fer aquell viatge.',
-    'Que mai no et falti una mà per agafar.', 'Que trobis aparcament a la primera durant tot l’any!', 'Que els Reis et portin tot el que has demanat, i alguna sorpresa.',
-    'Que tinguis un any ple de música, amics i bon menjar.', 'Que cada final d’aquest any sigui un bon començament.', 'Que confiïs en tu tant com hi confio jo.',
-    'Que el 2027 et regali temps, que és el que més costa de trobar.', 'Que la salut t’acompanyi cada dia de l’any.', 'Que tinguis sempre un lloc on tornar.',
-    'Que aquest any et tractis amb la mateixa tendresa amb què tractes els altres.', 'Que el 2027 tingui gust de xocolata amb xurros.', 'Que les teves passes et portin on vols anar.',
-    'Que cada nit puguis dir: «Avui ha estat un bon dia».', 'Que tinguis molta neu a l’hivern i molt de sol a l’estiu.', 'Que siguis valent quan calgui i que descansis quan ho necessitis.',
-    'Que aquest any diguis més vegades «sí» a tu i menys «sí» per compromís.', 'Que el 2027 ens trobi junts, celebrant alguna cosa bona.', 'Que tinguis un any de pel·lícula, de les que acaben bé.'
-  ];
-  let bag = [];
-  function inspire(n = 3) { // no repeteix fins que han sortit tots
-    const out = [];
-    while (out.length < n) { if (!bag.length) bag = DESITJOS.filter(d => !out.includes(d)).sort(() => Math.random() - .5); out.push(bag.pop()); }
-    return out;
-  }
 
   // ── Regles pròpies: castellanismes freqüents i el subjuntiu dels desitjos ──
   const W = '\\p{L}·’\'-';
@@ -134,5 +112,5 @@ window.W27Ajuda = (() => {
     if (flat(out) === flat(text)) throw new Error('trSame');
     return out;
   }
-  return { inspire, correct, translate, local, count: DESITJOS.length };
+  return { correct, translate, local };
 })();

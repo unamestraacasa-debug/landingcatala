@@ -582,9 +582,8 @@ function askLanguage(text) {
 }
 $$('[data-ai]').forEach(b => b.addEventListener('click', async () => {
   const action = b.dataset.ai, box = $('#ai-out'), text = $('#wish-form [name=message]').value.trim();
-  if (action !== 'inspire' && text.length < 2) { toast(t('aiFirst')); $('#wish-form [name=message]').focus(); return; }
+  if (text.length < 2) { toast(t('aiFirst')); $('#wish-form [name=message]').focus(); return; }
   track('ai', { channel: action }); $('#lt-note').hidden = action !== 'correct'; $('#mm-note').hidden = action !== 'translate'; $('#ai-hint').hidden = action === 'translate'; box.innerHTML = ''; openModal('#m-ai');
-  if (action === 'inspire') return Ajuda.inspire(3).forEach(d => aiOption(d));
   if (action === 'translate') return askLanguage(text);
   box.innerHTML = `<p class="small">${t('aiWorking')}</p>`;
   try {
