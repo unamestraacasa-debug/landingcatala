@@ -17,8 +17,10 @@ window.W27Noms = (() => {
     const n = plain(name).replace(/^h/, '');
     return art === 'el' || !/^[iu]/.test(n) || TONIC.has(n) || /^h?[íú]/i.test(name.trim());
   }
-  const withArt = (name, art) => !art ? name : elides(name, art) ? `l’${name}` : `${art} ${name}`;
-  const of = (name, art) => !art ? (vowel(name) ? `d’${name}` : `de ${name}`) : art === 'el' && !elides(name, art) ? `del ${name}` : `de ${withArt(name, art)}`;
-  const to = (name, art) => art === 'el' && !elides(name, art) ? `per al ${name}` : `per a ${withArt(name, art)}`;
+  // Sense article conegut i davant de vocal: «de l’Ariel», mai «d’Ariel»
+  const fix = (name, art) => art || guess(name) || (vowel(name) ? 'el' : '');
+  const withArt = (name, art) => !(art = fix(name, art)) ? name : elides(name, art) ? `l’${name}` : `${art} ${name}`;
+  const of = (name, art) => !(art = fix(name, art)) ? `de ${name}` : art === 'el' && !elides(name, art) ? `del ${name}` : `de ${withArt(name, art)}`;
+  const to = (name, art) => (art = fix(name, art)) === 'el' && !elides(name, art) ? `per al ${name}` : `per a ${withArt(name, art)}`;
   return { guess, withArt, of, to };
 })();

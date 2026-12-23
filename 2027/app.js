@@ -260,7 +260,7 @@ function drawArticles() {
   const name = $('#create-form [name=name]').value.trim(), box = $('#article-box'); box.hidden = !name || lang !== 'ca';
   const now = state.article ?? Noms.guess(name), seen = new Set();
   $('#article-choices').innerHTML = '';
-  for (const art of ['la', 'el', '']) {
+  for (const art of Noms.guess(name) ? ['la', 'el'] : ['la', 'el', '']) {
     const text = `El 2027 ${Noms.of(name || '…', art)}`; if (seen.has(text)) continue; seen.add(text);
     const l = document.createElement('label'); l.className = 'art'; l.innerHTML = `<input type="radio" name="article" value="${art}"><span></span>`;
     l.firstChild.checked = art === now || text === `El 2027 ${Noms.of(name || '…', now)}`; l.lastChild.textContent = text; $('#article-choices').append(l);
