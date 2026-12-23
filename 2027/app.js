@@ -11,7 +11,7 @@ const CAMPAIGN = 'el-meu-2027';
 const FALLBACK_UNLOCK = Date.parse('2026-12-31T23:00:00Z'); // 1/1/2027 00:00 a Andorra
 const BASE = window.WISH_BASE || `${location.origin}/2027/`;
 const CTA = {
-  test: 'https://aprencat.com/test-de-nivell/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027',
+  ig: 'https://www.instagram.com/aprencatapp/',
   app: 'https://app.aprencat.com/?utm_source=el-meu-2027&utm_medium=web&utm_campaign=cap-dany-2027'
 };
 // Els set cels de les parròquies (fotografies originals; crèdits a credits.html)
@@ -202,7 +202,7 @@ $$('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; });
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { m.hidden = true; }); });
-$$('[data-cta]').forEach(el => el.addEventListener('click', () => track(el.dataset.cta === 'app' ? 'cta_app' : 'cta_test')));
+$$('[data-cta]').forEach(el => el.addEventListener('click', () => { if (el.dataset.cta === 'app') track('cta_app'); }));
 
 function fmtCount(ms) {
   if (ms <= 0) return '';
