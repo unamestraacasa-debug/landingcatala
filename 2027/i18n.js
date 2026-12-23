@@ -127,7 +127,7 @@ window.WISH_I18N = {
       limit_global: 'L’assistent està molt ocupat. Torna-ho a provar més tard.',
       xarxa: 'No hi ha connexió. Revisa-la i torna-ho a provar.'
     },
-    footer: 'Una iniciativa d’AprènCat per aprendre català a Andorra.',
+    footer: 'AprènCat · Aprèn i avança en català a Andorra.',
     privacy: 'Privacitat', credits: 'Crèdits de les fotografies'
   }
 };

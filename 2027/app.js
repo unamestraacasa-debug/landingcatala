@@ -177,8 +177,9 @@ function applyTexts() {
 }
 // Escriure el desig cap en una pantalla: el cel ocupa el que deixa lliure el full
 function fitWrite() {
-  if ($('#v-write').hidden) return;
-  const H = $('#sky').clientHeight, free = ($('#wish-form').getBoundingClientRect().top + scrollY) / H, y0 = Math.min(.12, 78 / H);
+  const making = !$('#v-create').hidden; if ($('#v-write').hidden && !making) return;
+  const H = $('#sky').clientHeight, free = ($(making ? '#create-form' : '#wish-form').getBoundingClientRect().top + scrollY) / H, y0 = Math.min(.12, 78 / H);
+  if (making) $('#live-name').style.top = `${(y0 + .035) * H + 30}px`; // el nom, just a sota de l'estrella
   $('#bg').style.setProperty('--b', (free + .13) * 100);
   sky.view('write', { b: free + .13, y0, main: y0 + .035, y1: Math.max(y0 + .06, free - .05) });
 }
@@ -189,8 +190,7 @@ function show(view) {
   [...document.body.classList].forEach(c => { if (c.startsWith('v-')) document.body.classList.remove(c); });
   document.body.classList.add(`v-${view}`);
   clearInterval(tour);
-  document.body.classList.toggle('compact', view === 'create');
-  if (view === 'write') fitWrite(); else { $('#bg').style.removeProperty('--b'); sky.view(view === 'create' ? 'sheet' : 'base'); }
+  if (view === 'write' || view === 'create') fitWrite(); else { $('#bg').style.removeProperty('--b'); sky.view('base'); }
   scrollTo({ top: 0 });
 }
 function toast(msg) {
@@ -227,16 +227,21 @@ function startClock() {
 }
 
 function renderChoices() {
-  $('#design-choices').innerHTML = Object.entries(PARISHES).map(([k, n]) => `<label class="choice"><input type="radio" name="design" value="${k}" ${k === state.design ? 'checked' : ''}>
-    <span class="thumb" data-design="${k}"></span>${n}</label>`).join('');
+  $('#design-choices').innerHTML = Object.entries(PARISHES).map(([k, n]) => `<label class="choice"><input type="radio" name="design" value="${k}" ${k === state.design ? 'checked' : ''} aria-label="${n}">
+    <span class="thumb" data-design="${k}"></span></label>`).join('');
   $$('[data-design]').forEach(el => { el.style.backgroundImage = `url("${photoUrl(el.dataset.design)}")`; });
   const sw = (name, sel) => COLORS.map(c => `<label class="swatch"><input type="radio" name="${name}" value="${c}" ${c === sel ? 'checked' : ''} aria-label="${c}"><span style="background:${c};color:${c}"></span></label>`).join('');
   $('#color-choices').innerHTML = sw('color', state.color);
   $('#wish-colors').innerHTML = sw('wcolor', state.wishColor);
   const stars = (name, list, sel, label) => list.map(k => `<label class="choice"><input type="radio" name="${name}" value="${k}" ${k === sel ? 'checked' : ''} aria-label="${t(`stars.${k}`)}">
     <span class="thumb" aria-hidden="true"><canvas width="96" height="96" data-shape="${k}"></canvas></span>${label ? t(`stars.${k}`) : ''}</label>`).join('');
-  $('#star-choices').innerHTML = stars('star', SHAPES, state.star, true); starIcons('#star-choices', state.color);
+  $('#star-choices').innerHTML = stars('star', SHAPES, state.star, false); starIcons('#star-choices', state.color);
   $('#shape-choices').innerHTML = stars('wshape', SPARKLE_LIST, state.wishShape, false); starIcons('#shape-choices', state.wishColor);
+}
+// Mentre escriu, el nom ja surt al cel
+function liveName() {
+  const name = $('#create-form [name=name]').value.trim();
+  $('#live-name').textContent = name ? t('skyOf', { name, art: state.article ?? Noms.guess(name) }) : '';
 }
 // ── Portada ─────────────────────────────────────────────────────────────────────────────
 function home() {
@@ -257,19 +262,22 @@ function createView() {
 }
 // «El 2027 de la Irene»: proposem l'article i es pot canviar
 function drawArticles() {
-  const name = $('#create-form [name=name]').value.trim(), box = $('#article-box'); box.hidden = !name || lang !== 'ca';
+  const name = $('#create-form [name=name]').value.trim(), box = $('#article-box'); $('#design-name').textContent = PARISHES[state.design];
   const now = state.article ?? Noms.guess(name), seen = new Set();
   $('#article-choices').innerHTML = '';
-  for (const art of ['la', 'el', '']) {
+  const known = Noms.guess(name), noEl = known === 'la' && /^h?[iu]/i.test(name); // la Irene, mai «l’Irene»
+  for (const art of noEl ? ['la'] : known && !/^(noa|sam|cris|dani|sasha|charlie|nikita|jordan|francis|robin|kim|gabi|rafa|vale|pau)$/i.test(name) ? [known] : known ? ['la', 'el'] : ['la', 'el', '']) {
     const text = `El 2027 ${Noms.of(name || '…', art)}`; if (seen.has(text)) continue; seen.add(text);
     const l = document.createElement('label'); l.className = 'art'; l.innerHTML = `<input type="radio" name="article" value="${art}"><span></span>`;
-    l.firstChild.checked = art === now || text === `El 2027 ${Noms.of(name || '…', now)}`; l.lastChild.textContent = text; $('#article-choices').append(l);
+    l.firstChild.checked = art === now || text === `El 2027 ${Noms.of(name || '…', now)}`; l.lastChild.textContent = Noms.of(name, art); l.firstChild.setAttribute('aria-label', text); $('#article-choices').append(l);
   }
+  box.hidden = !name || seen.size < 2; // només es pregunta si hi ha dubte
+  liveName(); fitWrite();
 }
 $('#create-form [name=name]').addEventListener('input', () => { state.article = undefined; drawArticles(); });
 $('#create-form').addEventListener('change', e => {
-  if (e.target.name === 'article') state.article = e.target.value;
-  if (e.target.name === 'design') state.design = e.target.value;
+  if (e.target.name === 'article') { state.article = e.target.value; liveName(); }
+  if (e.target.name === 'design') { state.design = e.target.value; $('#design-name').textContent = PARISHES[state.design]; }
   if (e.target.name === 'color') { state.color = e.target.value; starIcons('#star-choices', state.color); }
   if (e.target.name === 'star') state.star = e.target.value;
   sky.look(state.design, state.color, state.star);
@@ -330,12 +338,12 @@ async function loadOwner(justCreated = false) {
   startClock();
 }
 function enableReading() {
-  $('#tap-hint').hidden = false; $('#open-wishes').hidden = true; $('#music-btn').hidden = false;
+  $('#tap-hint').hidden = false; $('#open-wishes').hidden = true;
   sky.onStar(w => showWish(w));
 }
 $('#open-wishes').addEventListener('click', () => {
   state.revealed = true; track('unlock_view');
-  sky.reveal(); enableReading();
+  sky.reveal(); window.W27Musica.reveal(); enableReading();
 });
 // Si no sabem quin article porta la signatura, no l'inventem
 const signed = name => lang === 'ca' && !Noms.guess(name) ? name : t('from', { name });
@@ -490,7 +498,7 @@ const mark = () => sky.setMarker({ ...state.spot, shape: state.wishShape, color:
 function writeView() {
   show('write'); state.openedAt = Date.now(); state.usedAi = false;
   state.spot = { x: .2 + Math.random() * .6, y: .7 + Math.random() * .25 }; mark();
-  sky.onTap((x, y) => { const p = sky.place(x, y); if (p) { state.spot = p; mark(); sky.sparkle(); } });
+  sky.onTap((x, y) => { const p = sky.place(x, y); if (p) { state.spot = p; mark(); sky.sparkle(); window.W27Musica.star(); } });
 }
 $('#write-close').addEventListener('click', () => { sky.setMarker(null); show('visitor'); sky.onStar(() => toast(t('secretStar'))); });
 $('#wish-form').addEventListener('change', e => {
@@ -543,28 +551,9 @@ $$('[data-ai]').forEach(b => b.addEventListener('click', async () => {
   } catch (ex) { box.innerHTML = `<p class="error">${t(ex.message === 'massa_seguit' ? 'errors.massa_seguit' : 'aiFail')}</p>`; }
 }));
 
-// ── Música ambient (opcional, desactivada d'entrada): acords suaus fets amb el navegador ──
-let audio = null;
-$('#music-btn').addEventListener('click', e => {
-  const btn = e.currentTarget;
-  if (audio) { audio.close(); audio = null; btn.setAttribute('aria-pressed', 'false'); return; }
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  audio = new AC(); btn.setAttribute('aria-pressed', 'true');
-  const out = audio.createGain(); out.gain.value = .06; out.connect(audio.destination);
-  const chords = [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
-  let i = 0; const ctx = audio;
-  const play = () => {
-    if (!audio || audio !== ctx) return;
-    const now = ctx.currentTime;
-    for (const f of chords[i++ % chords.length]) {
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + 1.5); g.gain.linearRampToValueAtTime(0, now + 4.2);
-      o.connect(g); g.connect(out); o.start(now); o.stop(now + 4.3);
-    }
-    setTimeout(play, 3600);
-  };
-  play();
-});
+// ── Música (opcional, apagada d'entrada) ──
+const Musica = window.W27Musica;
+$('#music-btn').addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', Musica.toggle()));
 
 function notFound() { show('notfound'); sky.look('canillo', COLORS[0], 'brillant'); sky.setWishes([]); sky.onTap(null); }
 

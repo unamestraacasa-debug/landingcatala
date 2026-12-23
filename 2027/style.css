@@ -66,7 +66,6 @@ main > .foot { pointer-events: auto; }
 }
 /* Composició: el cel i el paisatge ocupen la meitat de dalt i no es tapen mai; el text va a sota. */
 .view { padding-top: calc(57vh - 54px); padding-top: calc(57lvh - 54px); }
-#v-create, #v-write { padding: calc(42vh - 54px) 0 0; padding-top: calc(42lvh - 54px); }
 .hero { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; line-height: .95; font-size: clamp(60px, 18.5vw, 104px); white-space: nowrap; padding: 0 .08em; background: linear-gradient(180deg, #FFF6DA 15%, var(--gold) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lead { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink-soft); max-width: 34ch; text-wrap: balance; }
 .sky-title { margin: 0; font-family: var(--serif); font-style: italic; font-size: clamp(40px, 11vw, 54px); line-height: 1.02; letter-spacing: -.005em; font-weight: 400; text-wrap: balance; }
@@ -208,8 +207,8 @@ body.v-write .foot, body.v-create .foot { display: none; }
 #pick-title { text-wrap: balance; }
 
 /* Deixar una estrella: tot en una pantalla, sense desplaçar-se */
-body.v-write .top { position: absolute; left: 0; right: 0; }
-#v-write { padding: 0; min-height: 100vh; min-height: 100svh; justify-content: flex-end; }
+body.v-write .top, body.v-create .top { position: absolute; left: 0; right: 0; }
+#v-write, #v-create { padding: 0; min-height: 100vh; min-height: 100svh; justify-content: flex-end; }
 .sheet.one { min-height: 0; padding: 16px 16px max(14px, env(safe-area-inset-bottom)); gap: 12px; border-radius: 26px 26px 0 0; }
 .sheet.one h1 { font-size: clamp(25px, 7.4vw, 32px); text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: .1em; }
 .sheet.one .sheet__head { gap: 4px; } .sheet.one .sheet__head > div { min-width: 0; } .sheet.one .pick { margin: 3px 0 0; font-size: 13.5px; color: var(--gold); }
@@ -234,3 +233,18 @@ body.v-write .top { position: absolute; left: 0; right: 0; }
 .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 #wish-row { flex-wrap: nowrap; width: 100%; } #wish-row .btn { padding: 12px 10px; font-size: 13.5px; white-space: nowrap; flex: 0 1 auto; }
 #wish-star.mini { width: 64px; height: 64px; }
+
+/* Crear la nit: també en una sola pantalla, amb el cel sempre a la vista */
+#v-create { position: relative; }
+.live { position: absolute; left: 0; right: 0; margin: 0; padding: 0 16px; font-family: var(--serif); font-style: italic; font-size: clamp(28px, 8.6vw, 38px); line-height: 1.05; color: #FFF3D0; text-align: center; text-shadow: 0 2px 18px rgba(3, 9, 26, .7); pointer-events: none; overflow-wrap: anywhere; }
+#create-form .field { gap: 6px; } #create-form .field > .sr { position: absolute; }
+#create-form legend { font-size: 13px; margin-bottom: 6px; } #design-name { color: var(--gold); }
+#create-form input[name=name] { padding: 11px 14px; }
+#create-form #design-choices { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+#create-form #design-choices .thumb { aspect-ratio: 5 / 6; border-radius: 11px; background-size: 210% auto; background-position: 50% 100%; }
+#create-form .star-choices .thumb { aspect-ratio: auto; height: 46px; } #create-form .star-choices .thumb canvas { width: 40px; height: 40px; }
+#create-form .art span { font-size: 17px; padding: 6px 5px; } #create-form .arts { gap: 6px; flex-wrap: nowrap; } #create-form .art { flex: 1 1 0; min-width: 0; text-align: center; } #create-form .art span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#create-form .error { text-align: center; } .free { margin: -4px 0 0; text-align: center; }
+.sound { width: 44px; height: 44px; margin: -6px -8px -6px 0; display: grid; place-items: center; background: none; border: 0; color: var(--snow); opacity: .85; cursor: pointer; border-radius: 50%; }
+.sound:focus-visible { outline: 3px solid var(--gold); } .sound .sound__on, .sound[aria-pressed="true"] .sound__off { display: none; } .sound[aria-pressed="true"] { color: var(--gold); opacity: 1; } .sound[aria-pressed="true"] .sound__on { display: inline; }
+@media (max-height: 600px) { #create-form #design-choices .thumb { aspect-ratio: 1; } #create-form .star-choices .thumb { height: 40px; } #create-form .star-choices .thumb canvas { width: 34px; height: 34px; } .free { display: none; } }
