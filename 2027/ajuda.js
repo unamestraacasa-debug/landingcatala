@@ -130,7 +130,7 @@ window.W27Ajuda = (() => {
     if (/DISTINCT LANGUAGES/i.test(raw)) throw new Error('trSame');
     if (Number(r.responseStatus) !== 200 || !raw) throw new Error('trFail');
     const box = document.createElement('textarea'); box.innerHTML = raw; // entitats HTML → text, sense executar res
-    const out = box.value.replace(/'/g, '’').trim(), flat = s => s.toLowerCase().replace(/[^\p{L}]/gu, '');
+    const out = box.value.replace(/'/g, '’').replace(/Any Nou/g, 'any nou').trim(), flat = s => s.toLowerCase().replace(/[^\p{L}]/gu, '');
     if (flat(out) === flat(text)) throw new Error('trSame');
     return out;
   }
