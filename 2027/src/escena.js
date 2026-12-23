@@ -105,15 +105,34 @@ function create({ canvas, outline, shapes, reduce = false }) {
   }
   const pxSize = (px, z, f) => px / H * 2 * (CAM_Z - z) * TAN;
   const tmp = new THREE.Vector3();
-  const relax = (list) => { // separa les estrelles que quedarien l'una sobre l'altra
-    const f = target, pts = list.map(s => spot(s, f)), min = clamp(38 - list.length * .4, 16, 36) * unit(), [x0, x1] = band();
-    for (let it = 0; it < 14; it++) for (let i = 0; i < pts.length; i++) for (let j = 0; j < i; j++) {
-      const a = pts[i], b = pts[j]; let dx = a[0] - b[0], dy = a[1] - b[1], d = Math.hypot(dx, dy);
-      if (d >= min) continue; if (d < .01) { dx = hash(i, j) - .5; dy = .5; d = Math.hypot(dx, dy); }
-      const m = (min - d) / 2 / d; a[0] += dx * m; a[1] += dy * m; b[0] -= dx * m; b[1] -= dy * m;
-      for (const p of [a, b]) { p[0] = clamp(p[0], x0, x1); p[1] = clamp(p[1], f.y0 * H, f.y1 * H); }
+  // Reparteix les estrelles per tot el cel: surten d'on les ha posat cada amic i s'empenyen fins que queden ben escampades.
+  // El càlcul és sempre el mateix per a les mateixes estrelles; no fa servir l'atzar.
+  const relax = (list) => {
+    const f = target, [x0, x1] = band(), y0 = f.y0 * H, y1 = f.y1 * H, U = unit(), n = list.length; if (!n) return;
+    const ideal = Math.sqrt((x1 - x0) * (y1 - y0) / (n + 1.5)), min = clamp(ideal * .98, 14 * U, 92 * U), R = Math.max(38 * U, Math.min(min, 58 * U));
+    const pts = list.map((s, i) => { const p = spot(s, f); return [p[0] + (hash(i, 71) - .5) * 22, p[1] + (hash(i, 72) - .5) * 22]; });
+    const mx = W / 2, my = f.main * H;
+    for (let it = 0; it < 200; it++) {
+      const far = it < 110, reach = far ? min * 1.4 : min, push = far ? .09 : .35; // primer s'escampen, després s'ajusten
+      for (let i = 0; i < n; i++) {
+        const a = pts[i];
+        for (let j = 0; j < i; j++) {
+          const b = pts[j]; let dx = a[0] - b[0], dy = a[1] - b[1], d = Math.hypot(dx, dy); if (d >= reach) continue;
+          if (d < .01) { dx = hash(i, j) - .5; dy = .5; d = Math.hypot(dx, dy); }
+          const m = (reach - d) * push / d; a[0] += dx * m; a[1] += dy * m; b[0] -= dx * m; b[1] -= dy * m;
+        }
+        const dx = a[0] - mx, dy = a[1] - my, d = Math.hypot(dx, dy) || 1; if (d < R) { a[0] += dx / d * (R - d); a[1] += dy / d * (R - d); }
+      }
+      const e = min * .42; // les vores també empenyen, perquè no s'hi enganxin
+      for (const p of pts) {
+        if (far) { p[0] += (Math.max(0, x0 + e - p[0]) - Math.max(0, p[0] - x1 + e)) * .12; p[1] += (Math.max(0, y0 + e - p[1]) - Math.max(0, p[1] - y1 + e)) * .12; }
+        if (name !== 'story' && p[0] < 108 && p[1] < 82) p[1] += (82 - p[1]) * .5; // el logotip
+        p[0] = clamp(p[0], x0, x1); p[1] = clamp(p[1], y0, y1);
+      }
     }
-    list.forEach((s, i) => { const q = pts[i]; s.u = (q[0] - x0) / (x1 - x0); s.v = (q[1] / H - f.y0) / (f.y1 - f.y0); });
+    // un punt d'irregularitat, perquè no facin fileres
+    pts.forEach((p, i) => { p[0] = clamp(p[0] + (hash(i, 73) - .5) * min * .24, x0, x1); p[1] = clamp(p[1] + (hash(i, 74) - .5) * min * .34, y0, y1); });
+    list.forEach((s, i) => { const q = pts[i]; s.u = (q[0] - x0) / (x1 - x0); s.v = (q[1] - y0) / (y1 - y0 || 1); });
   };
 
   // ── Animació ──────────────────────────────────────────────────────────────────────────
