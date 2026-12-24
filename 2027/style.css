@@ -266,3 +266,11 @@ body.v-write .top, body.v-create .top { position: absolute; left: 0; right: 0; }
 #m-ai .wish-title { margin: 0 0 4px; font: italic 400 27px/1.1 var(--serif); color: var(--gold); text-align: center; }
 .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .langs .btn { min-height: 50px; padding: 10px; } .langs .btn:last-child { grid-column: 1 / -1; }
 .sheet.one .ai__btns .chip { padding: 9px 4px; }
+
+/* «Mira com queda»: el full baixa i es veu el cel sencer */
+#create-form { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+body.peek #create-form { transform: translateY(calc(100% + 24px)); pointer-events: none; }
+.peek-btn { display: flex; align-items: center; justify-content: center; gap: 7px; margin: -4px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--gold); font: 600 14px/1.2 Sora, sans-serif; cursor: pointer; }
+.peek-back { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(320px, calc(100% - 40px)); min-height: 50px; z-index: 5; }
+body:not(.peek) .peek-back { display: none; }
+body.peek .free, body.peek .x { visibility: hidden; }
