@@ -181,17 +181,17 @@ function fitWrite() {
   if (document.body.classList.contains('peek')) return;
   const H = $('#sky').clientHeight, free = ($(making ? '#create-form' : '#wish-form').getBoundingClientRect().top + scrollY) / H, y0 = Math.min(.12, 78 / H);
   if (making) $('#live-name').style.top = `${(y0 + .035) * H + 30}px`; // el nom, just a sota de l'estrella
-  $('#bg').style.setProperty('--b', (free + .13) * 100);
-  sky.view('write', { b: free + .13, y0, main: y0 + .035, y1: Math.max(y0 + .06, free - .05) });
+  // En crear la nit, el paisatge queda just damunt del full: es veu la parròquia que tries
+  const b = free + (making ? .03 : .13);
+  $('#bg').style.setProperty('--b', b * 100);
+  sky.view('write', { b, y0, main: y0 + .035, y1: Math.max(y0 + .06, free - (making ? .2 : .05)) });
 }
 addEventListener('resize', fitWrite);
 // «Mira com queda el teu cel»: amaga el full un moment per veure el cel sencer
 function peek(on) {
   document.body.classList.toggle('peek', on); $('#peek-back').hidden = !on;
-  if (on) { // el paisatge baixa fins a baix de tot i el cel ocupa la pantalla
-    const y0 = Math.min(.12, 78 / $('#sky').clientHeight);
-    $('#bg').style.setProperty('--b', 84); sky.view('write', { b: .84, y0, main: y0 + .035, y1: .55 });
-  } else setTimeout(fitWrite, 470);
+  if (on) { $('#bg').style.removeProperty('--b'); sky.view('base'); } // com a la portada
+  else setTimeout(fitWrite, 470);
   if (on) $('#peek-back').focus(); else $('#peek-btn').focus();
 }
 $('#peek-btn').addEventListener('click', () => peek(true));

@@ -274,3 +274,6 @@ body.peek #create-form { transform: translateY(calc(100% + 24px)); pointer-event
 .peek-back { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(320px, calc(100% - 40px)); min-height: 50px; z-index: 5; }
 body:not(.peek) .peek-back { display: none; }
 body.peek .free, body.peek .x { visibility: hidden; }
+/* En crear la nit, la parròquia triada canvia de seguida i el cel es mou al ritme del full */
+body.v-create #bg img, body.v-create #bg-wide img { transition-duration: .3s; }
+body.v-create #bg { transition-duration: .45s; }
