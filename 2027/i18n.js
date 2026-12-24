@@ -16,8 +16,6 @@ window.WISH_I18N = {
     createLead: 'Tria com serà. La veus canviar aquí dalt.',
     freeNote: 'Gratis i sense crear cap compte.',
     createBtn: 'Crea la meva nit',
-    peek: 'Mira com queda el teu cel',
-    peekBack: 'Continua',
     day1: '1 dia',
     and: 'i',
     leftToLeave: 'Queden {t} per deixar-⁠li una estrella abans que les obri.',
