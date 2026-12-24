@@ -189,7 +189,7 @@ function fitWrite() {
 addEventListener('resize', fitWrite);
 // «Mira com queda el teu cel»: amaga el full un moment per veure el cel sencer
 function peek(on) {
-  document.body.classList.toggle('peek', on); $('#peek-back').hidden = !on;
+  document.body.classList.toggle('peek', on); $('#peek-back').hidden = !on; scrollTo({ top: 0 });
   if (on) { $('#bg').style.removeProperty('--b'); sky.view('base'); } // com a la portada
   else setTimeout(fitWrite, 470);
   if (on) $('#peek-back').focus(); else $('#peek-btn').focus();

@@ -277,3 +277,9 @@ body.peek .free, body.peek .x { visibility: hidden; }
 /* En crear la nit, la parròquia triada canvia de seguida i el cel es mou al ritme del full */
 body.v-create #bg img, body.v-create #bg-wide img { transition-duration: .3s; }
 body.v-create #bg { transition-duration: .45s; }
+/* iPhone: la pantalla de crear la nit no es desplaça (el paisatge fix no es descol·loca);
+   si el full no hi cap, és el full el que fa scroll per dins */
+html:has(body.v-create), body.v-create { overflow: hidden; overscroll-behavior: none; }
+body.v-create #v-create { height: 100vh; height: 100svh; min-height: 0; }
+body.v-create #create-form { max-height: 100vh; max-height: 100svh; overflow-y: auto; overscroll-behavior: contain; }
+body.peek #create-form { visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s .45s; }
