@@ -55,6 +55,7 @@
   <section id="v-create" class="view" hidden>
     <p class="live" id="live-name" aria-live="polite"></p>
     <form id="create-form" class="sheet one" novalidate>
+      <button class="sheet-grip" id="create-grip" type="button" aria-controls="create-form" aria-expanded="true"><span aria-hidden="true"></span><span data-t="lowerSheet"></span></button>
       <header class="sheet__head"><div><h1 data-t="createTitle"></h1></div><a class="x" href="/2027/" data-label="close">×</a></header>
       <label class="field"><span class="sr" data-t="yourName"></span>
         <input name="name" maxlength="40" autocomplete="given-name" required data-ph="namePh">
@@ -75,7 +76,7 @@
       <button class="link peek-btn" type="button" id="peek-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg> <span data-t="peek"></span></button>
       <p class="small free" data-t="freeNote"></p>
     </form>
-    <button class="btn primary peek-back" type="button" id="peek-back" hidden data-t="peekBack"></button>
+    <button class="peek-back sheet-grip" type="button" id="peek-back" hidden aria-controls="create-form" aria-expanded="false"><span aria-hidden="true"></span><span data-t="raiseSheet"></span></button>
   </section>
 
   <!-- El cel de la propietària -->

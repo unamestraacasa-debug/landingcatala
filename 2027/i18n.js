@@ -18,6 +18,8 @@ window.WISH_I18N = {
     createBtn: 'Crea la meva nit',
     peek: 'Mira com queda el teu cel',
     peekBack: 'Continua',
+    lowerSheet: 'Baixa per veure tot el cel',
+    raiseSheet: 'Puja per continuar',
     day1: '1 dia',
     and: 'i',
     leftToLeave: 'Queden {t} per deixar-⁠li una estrella abans que les obri.',

@@ -268,10 +268,10 @@ body.v-write .top, body.v-create .top { position: absolute; left: 0; right: 0; }
 .sheet.one .ai__btns .chip { padding: 9px 4px; }
 
 /* «Mira com queda»: el full baixa i es veu el cel sencer */
-#create-form { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+#create-form { transition: transform 240ms cubic-bezier(.32,.72,0,1); }
 body.peek #create-form { transform: translateY(calc(100% + 24px)); pointer-events: none; }
 .peek-btn { display: flex; align-items: center; justify-content: center; gap: 7px; margin: -4px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--gold); font: 600 14px/1.2 Sora, sans-serif; cursor: pointer; }
-.peek-back { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(320px, calc(100% - 40px)); min-height: 50px; z-index: 5; }
+.peek-back { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(460px, 100%); padding-bottom: max(10px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: #081A45; z-index: 5; }
 body:not(.peek) .peek-back { display: none; }
 body.peek .free, body.peek .x { visibility: hidden; }
 /* En crear la nit, la parròquia triada canvia de seguida i el cel es mou al ritme del full */
@@ -282,4 +282,15 @@ body.v-create #bg { transition-duration: .45s; }
 html:has(body.v-create), body.v-create { overflow: hidden; overscroll-behavior: none; }
 body.v-create #v-create { height: 100vh; height: 100svh; min-height: 0; }
 body.v-create #create-form { max-height: 100vh; max-height: 100svh; overflow-y: auto; overscroll-behavior: contain; }
-body.peek #create-form { visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s .45s; }
+body.peek #create-form { visibility: hidden; transition: transform 240ms cubic-bezier(.32,.72,0,1), visibility 0s 240ms; }
+.sheet-grip { display: grid; justify-items: center; gap: 6px; min-height: 44px; border: 0; color: var(--gold); font: 600 12px/1.3 Sora, sans-serif; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sheet-grip > span:first-child { width: 40px; height: 4px; border-radius: 2px; background: currentColor; opacity: .8; }
+#create-grip { width: 100%; margin: -16px 0 -8px; padding: 6px 0; background: none; }
+.peek-back.sheet-grip { padding-top: 10px; }
+body.sheet-dragging #create-form { visibility: visible; transition: none; }
+body.sheet-dragging, body.sheet-dragging .sheet-grip { cursor: grabbing; }
+body.peek #live-name { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  #create-form, body.peek #create-form { transition: none; }
+  body.v-create #bg, body.v-create #bg img, body.v-create #bg-wide img { transition: none; }
+}

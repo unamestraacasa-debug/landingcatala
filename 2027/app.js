@@ -187,19 +187,70 @@ function fitWrite() {
   sky.view('write', { b, y0, main: y0 + .035, y1: Math.max(y0 + .06, free - (making ? .2 : .05)) });
 }
 addEventListener('resize', fitWrite);
-// «Mira com queda el teu cel»: amaga el full un moment per veure el cel sencer
-function peek(on) {
-  document.body.classList.toggle('peek', on); $('#peek-back').hidden = !on; scrollTo({ top: 0 });
-  if (on) { $('#bg').style.removeProperty('--b'); sky.view('base'); } // com a la portada
-  else setTimeout(fitWrite, 470);
-  if (on) $('#peek-back').focus(); else $('#peek-btn').focus();
+// El full es pot baixar amb el dit o amb el botó, sense reiniciar el formulari.
+const createForm = $('#create-form'), createGrip = $('#create-grip'), peekBack = $('#peek-back');
+let sheetDrag = null, sheetFitTimer = 0;
+function peek(on, focus = true) {
+  clearTimeout(sheetFitTimer);
+  document.body.classList.toggle('peek', on); peekBack.hidden = !on;
+  createForm.inert = on;
+  createGrip.setAttribute('aria-expanded', String(!on));
+  scrollTo({ top: 0 });
+  if (on) { $('#bg').style.removeProperty('--b'); sky.view('base'); }
+  else sheetFitTimer = setTimeout(fitWrite, reduce ? 0 : 240);
+  if (focus) (on ? peekBack : createGrip).focus({ preventScroll: true });
 }
+// Captura només la nansa: els camps i el desplaçament interior funcionen com abans.
+function bindSheetDrag(handle) {
+  let suppressClick = false;
+  handle.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || sheetDrag) return;
+    clearTimeout(sheetFitTimer);
+    const closed = document.body.classList.contains('peek');
+    sheetDrag = { id: e.pointerId, start: e.clientY, last: e.clientY, time: e.timeStamp,
+      closed, distance: createForm.getBoundingClientRect().height + 24, moved: false };
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', e => {
+    const d = sheetDrag; if (!d || e.pointerId !== d.id) return;
+    const delta = e.clientY - d.start;
+    if (!d.moved && Math.abs(delta) < 6) return;
+    const firstMove = !d.moved; d.moved = true; d.last = e.clientY;
+    document.body.classList.add('sheet-dragging');
+    const y = Math.max(0, Math.min(d.distance, (d.closed ? d.distance : 0) + delta));
+    createForm.style.transform = `translateY(${y}px)`;
+    if (firstMove && !d.closed) { $('#bg').style.removeProperty('--b'); sky.view('base'); }
+  });
+  function end(e) {
+    const d = sheetDrag; if (!d || e.pointerId !== d.id) return;
+    sheetDrag = null;
+    const delta = d.last - d.start, speed = delta / Math.max(1, e.timeStamp - d.time);
+    const crossed = Math.abs(delta) > 64 || (Math.abs(delta) > 12 && Math.abs(speed) > .5);
+    const closed = e.type === 'pointercancel' || !crossed ? d.closed : delta > 0;
+    suppressClick = d.moved;
+    // Resol la posició del dit abans d'activar la transició de retorn.
+    if (d.moved) createForm.getBoundingClientRect();
+    document.body.classList.remove('sheet-dragging');
+    createForm.style.removeProperty('transform');
+    peek(closed, d.moved);
+  }
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+  handle.addEventListener('lostpointercapture', e => { if (sheetDrag?.id === e.pointerId) end({ ...e, pointerId: e.pointerId, type: 'pointercancel', timeStamp: e.timeStamp }); });
+  handle.addEventListener('click', e => {
+    if (suppressClick && e.detail !== 0) { suppressClick = false; e.preventDefault(); return; }
+    suppressClick = false; peek(!document.body.classList.contains('peek'));
+  });
+}
+bindSheetDrag(createGrip); bindSheetDrag(peekBack);
 $('#peek-btn').addEventListener('click', () => peek(true));
-$('#peek-back').addEventListener('click', () => peek(false));
-$('#sky').addEventListener('click', () => { if (document.body.classList.contains('peek')) peek(false); });
+$('#sky').addEventListener('click', () => { if (!sheetDrag && document.body.classList.contains('peek')) peek(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('peek')) peek(false); });
 let tour = 0; // a la portada, els set cels van passant
 function show(view) {
-  document.body.classList.remove('peek'); $('#peek-back').hidden = true;
+  clearTimeout(sheetFitTimer); sheetDrag = null;
+  document.body.classList.remove('peek', 'sheet-dragging'); peekBack.hidden = true;
+  createForm.inert = false; createForm.style.removeProperty('transform'); createGrip.setAttribute('aria-expanded', 'true');
   $$('.view').forEach(v => { v.hidden = v.id !== `v-${view}`; });
   [...document.body.classList].forEach(c => { if (c.startsWith('v-')) document.body.classList.remove(c); });
   document.body.classList.add(`v-${view}`);
