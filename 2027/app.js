@@ -345,7 +345,9 @@ $('#create-form').addEventListener('submit', async e => {
 });
 
 // ── Propietària ─────────────────────────────────────────────────────────────────────────
-const skyUrl = () => `${BASE}?c=${state.publicId}`;
+// Una adreça de previsualització nova evita reutilitzar el logo antic de WhatsApp.
+// El paràmetre c continua identificant el mateix cel; mai s'hi afegeix la clau privada.
+const skyUrl = () => `${BASE}?c=${state.publicId}&imatge=cel-2027`;
 const privateUrl = () => `${BASE}?c=${state.publicId}#k=${state.token}`;
 function countText(n) { return n === 0 ? t('starsZero') : n === 1 ? t('starsOne') : t('starsCount', { n }); }
 function renderSkyTexts() {
