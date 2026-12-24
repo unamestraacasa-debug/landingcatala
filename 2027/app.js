@@ -178,28 +178,47 @@ function applyTexts() {
 // Escriure el desig cap en una pantalla: el cel ocupa el que deixa lliure el full
 function fitWrite() {
   const making = !$('#v-create').hidden; if ($('#v-write').hidden && !making) return;
-  if (document.body.classList.contains('peek')) return;
+  if (document.body.classList.contains('down')) return;
   const H = $('#sky').clientHeight, free = ($(making ? '#create-form' : '#wish-form').getBoundingClientRect().top + scrollY) / H, y0 = Math.min(.12, 78 / H);
   if (making) $('#live-name').style.top = `${(y0 + .035) * H + 30}px`; // el nom, just a sota de l'estrella
-  // En crear la nit, el paisatge queda just damunt del full: es veu la parròquia que tries
-  const b = free + (making ? .03 : .13);
-  $('#bg').style.setProperty('--b', b * 100);
-  sky.view('write', { b, y0, main: y0 + .035, y1: Math.max(y0 + .06, free - (making ? .2 : .05)) });
+  $('#bg').style.setProperty('--b', (free + .13) * 100);
+  sky.view('write', { b: free + .13, y0, main: y0 + .035, y1: Math.max(y0 + .06, free - .05) });
 }
 addEventListener('resize', fitWrite);
-// «Mira com queda el teu cel»: amaga el full un moment per veure el cel sencer
-function peek(on) {
-  document.body.classList.toggle('peek', on); $('#peek-back').hidden = !on; scrollTo({ top: 0 });
-  if (on) { $('#bg').style.removeProperty('--b'); sky.view('base'); } // com a la portada
-  else setTimeout(fitWrite, 470);
-  if (on) $('#peek-back').focus(); else $('#peek-btn').focus();
+// Crear la nit: baixes el full amb el dit i veus el cel sencer (com a la portada); el tornes a pujar
+function sheetDown(on) {
+  document.body.classList.toggle('down', on);
+  if (on) { $('#bg').style.removeProperty('--b'); sky.view('base'); } else setTimeout(fitWrite, 420);
 }
-$('#peek-btn').addEventListener('click', () => peek(true));
-$('#peek-back').addEventListener('click', () => peek(false));
-$('#sky').addEventListener('click', () => { if (document.body.classList.contains('peek')) peek(false); });
+{
+  const f = $('#create-form'); let y = null, dy = 0, moved = false;
+  f.addEventListener('pointerdown', e => { y = e.clientY; dy = 0; moved = false; });
+  addEventListener('pointermove', e => {
+    if (y === null) return; dy = e.clientY - y;
+    if (!moved && Math.abs(dy) > 8) { moved = true; f.classList.add('dragging'); }
+    if (!moved) return;
+    const down = document.body.classList.contains('down'), max = f.offsetHeight - 74;
+    const t = Math.max(0, Math.min(max, (down ? max : 0) + dy));
+    f.style.transform = `translateY(${t}px)`;
+  });
+  const end = () => {
+    if (y === null) return; y = null; f.classList.remove('dragging'); f.style.transform = '';
+    if (!moved) return;
+    const down = document.body.classList.contains('down');
+    if (!down && dy > 60) sheetDown(true); else if (down && dy < -40) sheetDown(false);
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  // si has arrossegat, no compta com a toc (no tria cap parròquia ni estrella sense voler)
+  // i tocar el full abaixat (o el cel) el torna a pujar
+  f.addEventListener('click', e => {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
+    if (document.body.classList.contains('down')) { e.preventDefault(); e.stopPropagation(); sheetDown(false); }
+  }, true);
+  $('#sky').addEventListener('click', () => { if (document.body.classList.contains('down')) sheetDown(false); });
+}
 let tour = 0; // a la portada, els set cels van passant
 function show(view) {
-  document.body.classList.remove('peek'); $('#peek-back').hidden = true;
+  document.body.classList.remove('down');
   $$('.view').forEach(v => { v.hidden = v.id !== `v-${view}`; });
   [...document.body.classList].forEach(c => { if (c.startsWith('v-')) document.body.classList.remove(c); });
   document.body.classList.add(`v-${view}`);

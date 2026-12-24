@@ -267,13 +267,6 @@ body.v-write .top, body.v-create .top { position: absolute; left: 0; right: 0; }
 .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .langs .btn { min-height: 50px; padding: 10px; } .langs .btn:last-child { grid-column: 1 / -1; }
 .sheet.one .ai__btns .chip { padding: 9px 4px; }
 
-/* «Mira com queda»: el full baixa i es veu el cel sencer */
-#create-form { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
-body.peek #create-form { transform: translateY(calc(100% + 24px)); pointer-events: none; }
-.peek-btn { display: flex; align-items: center; justify-content: center; gap: 7px; margin: -4px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--gold); font: 600 14px/1.2 Sora, sans-serif; cursor: pointer; }
-.peek-back { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(320px, calc(100% - 40px)); min-height: 50px; z-index: 5; }
-body:not(.peek) .peek-back { display: none; }
-body.peek .free, body.peek .x { visibility: hidden; }
 /* En crear la nit, la parròquia triada canvia de seguida i el cel es mou al ritme del full */
 body.v-create #bg img, body.v-create #bg-wide img { transition-duration: .3s; }
 body.v-create #bg { transition-duration: .45s; }
@@ -282,4 +275,12 @@ body.v-create #bg { transition-duration: .45s; }
 html:has(body.v-create), body.v-create { overflow: hidden; overscroll-behavior: none; }
 body.v-create #v-create { height: 100vh; height: 100svh; min-height: 0; }
 body.v-create #create-form { max-height: 100vh; max-height: 100svh; overflow-y: auto; overscroll-behavior: contain; }
-body.peek #create-form { visibility: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), visibility 0s .45s; }
+/* Crear la nit: el full s'abaixa amb el dit per veure el cel sencer i es torna a pujar */
+#create-form { touch-action: none; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+#create-form.dragging { transition: none; }
+body.v-create { -webkit-user-select: none; user-select: none; } body.v-create input { -webkit-user-select: text; user-select: text; }
+body.down #create-form { transform: translateY(calc(100% - 74px)); }
+body.down #create-form > :not(.grab):not(.sheet__head) { opacity: 0; }
+body.down .free, body.down .x { visibility: hidden; }
+.grab { display: grid; place-items: center; height: 18px; margin: -10px 0 -6px; cursor: grab; }
+.grab span { width: 44px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .35); }
