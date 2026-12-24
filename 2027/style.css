@@ -279,6 +279,10 @@ body.v-create #create-form { max-height: 100vh; max-height: 100svh; overflow-y: 
 #create-form { touch-action: none; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
 #create-form.dragging { transition: none; }
 body.v-create { -webkit-user-select: none; user-select: none; } body.v-create input { -webkit-user-select: text; user-select: text; }
+/* Amb el full abaixat, la fotografia arriba al peu de la pantalla visible,
+   no al 58,5 % reservat a la portada. El paisatge queda darrere de la nansa. */
+body.v-create.down #bg { min-height: 100vh; min-height: 100dvh; transform: translate(-50%, calc(100vh - 100%)); transform: translate(-50%, calc(100dvh - 100%)); }
+body.v-create.down #bg img { object-fit: cover; object-position: 50% 100%; }
 body.down #create-form { transform: translateY(calc(100% - 74px)); }
 body.down #create-form > :not(.grab):not(.sheet__head) { opacity: 0; }
 body.down .free, body.down .x { visibility: hidden; }
