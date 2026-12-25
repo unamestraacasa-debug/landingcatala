@@ -376,7 +376,7 @@ async function loadOwner(justCreated = false) {
   $('#owner-count-box').hidden = s.unlocked;
   $('#owner-open').hidden = !s.unlocked;
   $('#keep-sending').hidden = !s.unlocked; for (const id of ['#copy-title', '#share-title']) $(id).hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
-  setupShare();
+
   if (s.unlocked) {
     sky.dim();
     if (state.revealed) { sky.full(); enableReading(); }
@@ -456,17 +456,8 @@ $('#thanks-own').addEventListener('click', () => thanksMode(true));
 $('#thanks-back').addEventListener('click', () => thanksOpen(false));
 $('#thanks-text').addEventListener('input', () => { if ($('#thanks-own').getAttribute('aria-pressed') === 'true') ownThanks = $('#thanks-text').value; thanksLink(); });
 
-function setupShare() {
-  const text = `${t('shareText')} ${skyUrl()}`;
-  $('#sh-wa').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  $('#sh-tg').href = `https://t.me/share/url?url=${encodeURIComponent(skyUrl())}&text=${encodeURIComponent(t('shareText'))}`;
-  $('#sh-native').hidden = !navigator.share;
-}
-$('#sh-wa').addEventListener('click', () => track('share', { channel: 'whatsapp' }));
-$('#sh-tg').addEventListener('click', () => track('share', { channel: 'telegram' }));
 $('#sh-copy').addEventListener('click', async () => { await copy(skyUrl()); $('#link-ok').hidden = false; toast(t('copied')); track('copy'); });
 $('#copy-private').addEventListener('click', async () => { await copy(privateUrl()); $('#key-ok').hidden = false; });
-$('#sh-native').addEventListener('click', () => { navigator.share({ title: t('title'), text: t('shareText'), url: skyUrl() }).then(() => track('share', { channel: 'native' })).catch(() => {}); });
 $('#sh-qr').addEventListener('click', () => {
   drawQr($('#qr-canvas'), skyUrl(), 300); $('#qr-url').textContent = skyUrl().replace(/^https?:\/\//, '');
   openModal('#m-qr'); track('qr');
