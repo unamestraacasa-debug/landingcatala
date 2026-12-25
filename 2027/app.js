@@ -375,7 +375,7 @@ async function loadOwner(justCreated = false) {
   $('#owner-ready').hidden = s.count > 0 || s.unlocked;
   $('#owner-count-box').hidden = s.unlocked;
   $('#owner-open').hidden = !s.unlocked;
-  $('#keep-sending').hidden = !s.unlocked; for (const id of ['#copy-title', '#share-title']) $(id).hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
+  $('#keep-sending').hidden = !s.unlocked; for (const id of ['#copy-title', '#copy-text', '#share-title']) $(id).hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
 
   if (s.unlocked) {
     sky.dim();
