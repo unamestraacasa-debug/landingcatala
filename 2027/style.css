@@ -304,3 +304,6 @@ body.down .free, body.down .x { visibility: hidden; }
 .passos .key-ok { margin: 0; text-align: center; }
 .panel.private { margin-top: 10px; } .panel.private .warn { text-align: center; } .panel.private .key-ok { text-align: center; }
 .passos__text { margin: 0; text-align: center; text-wrap: balance; font-size: 15.5px; line-height: 1.45; }
+.passos { padding: 18px; border-radius: 24px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); }
+.passos .step:first-of-type { margin-top: 0; }
+.panel.private p { text-align: center; text-wrap: balance; }
