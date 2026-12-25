@@ -375,8 +375,8 @@ async function loadOwner(justCreated = false) {
   $('#owner-ready').hidden = s.count > 0 || s.unlocked;
   $('#owner-count-box').hidden = s.unlocked;
   $('#owner-open').hidden = !s.unlocked;
-  $('#keep-sending').hidden = !s.unlocked; $('#share-title').hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
-  setupShare();
+  $('#keep-sending').hidden = !s.unlocked; for (const id of ['#copy-title', '#share-title']) $(id).hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
+
   if (s.unlocked) {
     sky.dim();
     if (state.revealed) { sky.full(); enableReading(); }
@@ -456,17 +456,8 @@ $('#thanks-own').addEventListener('click', () => thanksMode(true));
 $('#thanks-back').addEventListener('click', () => thanksOpen(false));
 $('#thanks-text').addEventListener('input', () => { if ($('#thanks-own').getAttribute('aria-pressed') === 'true') ownThanks = $('#thanks-text').value; thanksLink(); });
 
-function setupShare() {
-  const text = `${t('shareText')} ${skyUrl()}`;
-  $('#sh-wa').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  $('#sh-tg').href = `https://t.me/share/url?url=${encodeURIComponent(skyUrl())}&text=${encodeURIComponent(t('shareText'))}`;
-  $('#sh-native').hidden = !navigator.share;
-}
-$('#sh-wa').addEventListener('click', () => track('share', { channel: 'whatsapp' }));
-$('#sh-tg').addEventListener('click', () => track('share', { channel: 'telegram' }));
-$('#sh-copy').addEventListener('click', async () => { await copy(`${t('shareText')} ${skyUrl()}`); toast(t('copied')); track('copy'); });
+$('#sh-copy').addEventListener('click', async () => { await copy(skyUrl()); $('#link-ok').hidden = false; toast(t('copied')); track('copy'); });
 $('#copy-private').addEventListener('click', async () => { await copy(privateUrl()); $('#key-ok').hidden = false; });
-$('#sh-native').addEventListener('click', () => { navigator.share({ title: t('title'), text: t('shareText'), url: skyUrl() }).then(() => track('share', { channel: 'native' })).catch(() => {}); });
 $('#sh-qr').addEventListener('click', () => {
   drawQr($('#qr-canvas'), skyUrl(), 300); $('#qr-url').textContent = skyUrl().replace(/^https?:\/\//, '');
   openModal('#m-qr'); track('qr');
@@ -478,7 +469,9 @@ async function openStory(friend) {
   $('#story-img').src = url; $('#story-dl').href = url;
   const file = new File([blob], 'el-meu-2027.png', { type: 'image/png' });
   $('#story-share').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
-  $('#story-share').onclick = () => navigator.share({ files: [file] }).catch(() => {});
+  for (const n of [1, 2, 3]) $(`#story-${n}`).innerHTML = t(`story${n}`); // text propi, fix
+  $('#story-dl').hidden = !$('#story-share').hidden; // un sol botó: desar només si el mòbil no pot compartir
+  $('#story-share').onclick = () => { copy(skyUrl()); navigator.share({ files: [file] }).catch(() => {}); }; // el tornem a copiar just abans d'obrir Instagram
   openModal('#m-story'); track('share_image');
 }
 $('#sh-story').addEventListener('click', () => openStory(false));

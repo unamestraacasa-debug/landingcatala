@@ -93,26 +93,22 @@
       <button class="btn primary big" id="open-wishes" data-t="openWishes"></button>
       <p class="lead" id="tap-hint" hidden data-t="tapStars"></p>
     </div>
-    <div class="share">
-      <p class="small" id="keep-sending" hidden data-t="keepSending"></p>
-      <h2 class="step" id="share-title"><i>1</i> <span data-t="shareTitle"></span></h2>
-      <button class="btn primary big" id="sh-story" data-t="story"></button>
-      <div class="share__grid">
-        <a class="share__btn" id="sh-wa" target="_blank" rel="noopener" data-t="whatsapp"></a>
-        <a class="share__btn" id="sh-tg" target="_blank" rel="noopener" data-t="telegram"></a>
-        <button class="share__btn" id="sh-copy" data-t="copy"></button>
-        <button class="share__btn" id="sh-qr" data-t="qr"></button>
-        <button class="share__btn wide" id="sh-native" hidden data-t="more"></button>
-      </div>
-      <p class="small" data-t="lockedOwner"></p>
-    </div>
     <section class="panel private" aria-labelledby="private-title">
-      <h2 class="step" id="private-title"><i>2</i> <span data-t="privateTitle"></span></h2>
+      <h2 class="step" id="private-title"><i>1</i> <span data-t="privateTitle"></span></h2>
       <p data-t="privateText"></p>
-      <p class="warn" data-t="privateNote"></p>
-      <button class="btn primary" id="copy-private" data-t="copyPrivate"></button>
+      <button class="btn primary big" id="copy-private" data-t="copyPrivate"></button>
       <p class="key-ok" id="key-ok" role="status" hidden data-t="keyCopied"></p>
+      <p class="warn" data-t="privateNote"></p>
     </section>
+    <div class="share passos">
+      <p class="small" id="keep-sending" hidden data-t="keepSending"></p>
+      <h2 class="step" id="copy-title"><i>2</i> <span data-t="copyTitle"></span></h2>
+      <button class="btn primary big" id="sh-copy" data-t="copy"></button>
+      <p class="key-ok" id="link-ok" role="status" hidden data-t="linkCopied"></p>
+      <h2 class="step" id="share-title"><i>3</i> <span data-t="shareTitle"></span></h2>
+      <button class="btn primary big" id="sh-story" data-t="publishIg"></button>
+      <button id="sh-qr" hidden></button>
+    </div>
     <aside class="cta-band">
       <p data-t="cta1"></p>
       <a class="btn ghost" data-cta="app" data-t="ctaApp"></a>
@@ -228,9 +224,10 @@
 <div class="modal" id="m-story" hidden role="dialog" aria-modal="true">
   <div class="modal__card">
     <img id="story-img" alt="" width="270" height="480">
-    <p class="small" data-t="storyTip"></p>
+    <h2 class="story__title" data-t="storyTitle"></h2>
+    <ol class="story__steps"><li id="story-1"></li><li id="story-2"></li><li id="story-3"></li></ol>
     <div class="row">
-      <button class="btn primary" id="story-share" hidden data-t="shareWish"></button>
+      <button class="btn primary" id="story-share" hidden data-t="story"></button>
       <a class="btn ghost" id="story-dl" download="el-meu-2027.png" data-t="save"></a>
     </div>
     <button class="link" data-close data-t="close"></button>

@@ -172,7 +172,7 @@ input::placeholder, textarea::placeholder { color: rgba(244, 247, 255, .45); }
 .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .modal .row .btn { font-size: 14px; padding: 12px 18px; min-height: 46px; }
 #qr-canvas { background: #fff; border-radius: 14px; padding: 10px; width: 240px; height: 240px; }
-#story-img { width: min(230px, 32vh); height: auto; border-radius: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, .4); }
+#story-img { width: min(190px, 23vh); height: auto; border-radius: 16px; box-shadow: 0 20px 40px rgba(0, 0, 0, .4); }
 .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; margin: 0; padding: 12px 18px; border-radius: 999px; background: var(--snow); color: #0B1A3E; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 
 .foot { position: relative; z-index: 2; text-align: center; padding: 30px 18px calc(36px + env(safe-area-inset-bottom)); font-size: 12px; color: rgba(244, 247, 255, .6); display: grid; gap: 6px; }
@@ -288,3 +288,18 @@ body.down #create-form > :not(.grab):not(.sheet__head) { opacity: 0; }
 body.down .free, body.down .x { visibility: hidden; }
 .grab { display: grid; place-items: center; height: 18px; margin: -10px 0 -6px; cursor: grab; }
 .grab span { width: 44px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .35); }
+
+/* Publicar a Instagram: tres passos per enganxar l'enllaç a la història */
+.story__title { font-family: Sora, system-ui, sans-serif; font-style: normal; font-size: 1.1rem; font-weight: 700; margin: 14px 0 10px; color: #F6C86B; }
+.story__steps { list-style: none; counter-reset: pas; margin: 0 0 16px; padding: 0; text-align: left; display: grid; gap: 10px; }
+.story__steps li { counter-increment: pas; position: relative; padding-left: 40px; min-height: 28px; line-height: 1.4; font-size: 1rem; }
+.story__steps li::before { content: counter(pas); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; background: #F6C86B; color: #0B1B45; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+.story__steps svg { width: 22px; height: 22px; vertical-align: -5px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cel acabat de crear: tres passos (copia, publica, guarda) */
+.passos { display: grid; gap: 12px; }
+.passos .step { justify-content: center; margin-top: 14px; }
+.panel.private .step { justify-content: center; }
+.passos .btn.big, .panel.private .btn.big { width: 100%; }
+.passos .key-ok { margin: 0; text-align: center; }
+.panel.private { margin-top: 10px; } .panel.private .warn { text-align: center; } .panel.private .key-ok { text-align: center; }
