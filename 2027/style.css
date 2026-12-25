@@ -295,3 +295,11 @@ body.down .free, body.down .x { visibility: hidden; }
 .story__steps li { counter-increment: pas; position: relative; padding-left: 40px; min-height: 28px; line-height: 1.4; font-size: 1rem; }
 .story__steps li::before { content: counter(pas); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; background: #F6C86B; color: #0B1B45; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
 .story__steps svg { width: 22px; height: 22px; vertical-align: -5px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cel acabat de crear: tres passos (copia, publica, guarda) */
+.passos { display: grid; gap: 12px; }
+.passos .step { justify-content: center; margin-top: 14px; }
+.panel.private .step { justify-content: center; }
+.passos .btn.big, .panel.private .btn.big { width: 100%; }
+.passos .key-ok { margin: 0; text-align: center; }
+.panel.private { margin-top: 10px; } .panel.private .warn { text-align: center; } .panel.private .key-ok { text-align: center; }

@@ -375,7 +375,7 @@ async function loadOwner(justCreated = false) {
   $('#owner-ready').hidden = s.count > 0 || s.unlocked;
   $('#owner-count-box').hidden = s.unlocked;
   $('#owner-open').hidden = !s.unlocked;
-  $('#keep-sending').hidden = !s.unlocked; $('#share-title').hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
+  $('#keep-sending').hidden = !s.unlocked; for (const id of ['#copy-title', '#share-title']) $(id).hidden = s.unlocked; $('.panel.private').hidden = s.unlocked;
   setupShare();
   if (s.unlocked) {
     sky.dim();
@@ -464,7 +464,7 @@ function setupShare() {
 }
 $('#sh-wa').addEventListener('click', () => track('share', { channel: 'whatsapp' }));
 $('#sh-tg').addEventListener('click', () => track('share', { channel: 'telegram' }));
-$('#sh-copy').addEventListener('click', async () => { await copy(`${t('shareText')} ${skyUrl()}`); toast(t('copied')); track('copy'); });
+$('#sh-copy').addEventListener('click', async () => { await copy(skyUrl()); $('#link-ok').hidden = false; toast(t('copied')); track('copy'); });
 $('#copy-private').addEventListener('click', async () => { await copy(privateUrl()); $('#key-ok').hidden = false; });
 $('#sh-native').addEventListener('click', () => { navigator.share({ title: t('title'), text: t('shareText'), url: skyUrl() }).then(() => track('share', { channel: 'native' })).catch(() => {}); });
 $('#sh-qr').addEventListener('click', () => {
