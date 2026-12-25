@@ -478,7 +478,9 @@ async function openStory(friend) {
   $('#story-img').src = url; $('#story-dl').href = url;
   const file = new File([blob], 'el-meu-2027.png', { type: 'image/png' });
   $('#story-share').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
-  $('#story-share').onclick = () => navigator.share({ files: [file] }).catch(() => {});
+  for (const n of [1, 2, 3]) $(`#story-${n}`).innerHTML = t(`story${n}`); // text propi, fix
+  $('#story-dl').hidden = !$('#story-share').hidden; // un sol botó: desar només si el mòbil no pot compartir
+  $('#story-share').onclick = () => { copy(skyUrl()); navigator.share({ files: [file] }).catch(() => {}); }; // el tornem a copiar just abans d'obrir Instagram
   openModal('#m-story'); track('share_image');
 }
 $('#sh-story').addEventListener('click', () => openStory(false));
