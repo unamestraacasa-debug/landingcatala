@@ -631,7 +631,6 @@ function notFound() { show('notfound'); sky.look('canillo', COLORS[0], 'brillant
 applyTexts();
 if (state.publicId && state.token) loadOwner();
 else if (state.publicId) visitor();
-else if (location.hash === '#crear') createView();
 else home();
 startClock();
 })();
